@@ -1594,3 +1594,35 @@ The bootstrap password in the Keycloak Secret no longer works, because the admin
 ### Pending
 
 A real login from the app, with the API accepting the token, will be tested in vocabulary-mobile#8.
+
+---
+
+## 2026-11-30 — Portfolio3d Deployment at nst.art.br
+
+### Objective
+
+Close cloud-native-lab#16: deploy the Portfolio3d site (`A1exsandro/portfolio3d`) to the AWS K3s cluster at the apex domain `nst.art.br`.
+
+### Changes
+
+- Added `platform/kubernetes/base/portfolio3d`: namespace `portfolio3d`, Deployment and ClusterIP Service. The Deployment follows `vocabulary-app`: non-root UID 101, all capabilities dropped, HTTP probes, 200m CPU and 128Mi memory limits.
+- Added `platform/kubernetes/overlays/aws/portfolio3d`: Traefik Ingress for `nst.art.br` with TLS secret `portfolio3d-tls` issued by `letsencrypt-prod`.
+- The image `registry.nst.art.br/portfolio3d:0.1.0` was built from portfolio3d commit `fa09da8` (portfolio3d#1, non-root Nginx image) with an OCI revision label.
+- `registry-pull-credentials` was copied from the `vocabulary` namespace into `portfolio3d` by the administrator. It is not stored in the repository.
+
+### Validation
+
+- Rollout completed with 1 replica, and no errors in the Nginx logs.
+- The certificate was issued in about 30 seconds by Let's Encrypt (`CN = nst.art.br`, expires 2027-02-28).
+- `https://nst.art.br/`, an unknown SPA route and `/desktop_pc/scene.gltf` returned HTTP 200, with the `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy` headers.
+
+### Notes
+
+- `www.nst.art.br` has no DNS record and is out of scope for now.
+- Plain HTTP is served without a redirect to HTTPS, the same as the other Ingresses in the cluster.
+
+### Current Versions
+
+| Component | Version |
+|---|---|
+| portfolio3d | 0.1.0 |
