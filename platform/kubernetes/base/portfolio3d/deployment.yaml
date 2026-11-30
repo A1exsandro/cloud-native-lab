@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portfolio3d
+  namespace: portfolio3d
+  labels:
+    app.kubernetes.io/name: portfolio3d
+    app.kubernetes.io/part-of: portfolio3d
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: portfolio3d
+
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: portfolio3d
+        app.kubernetes.io/part-of: portfolio3d
+
+    spec:
+      imagePullSecrets:
+        - name: registry-pull-credentials
+
+      containers:
+        - name: portfolio3d
+          image: registry.nst.art.br/portfolio3d:0.1.0
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 101
+            capabilities:
+              drop:
+                - ALL
