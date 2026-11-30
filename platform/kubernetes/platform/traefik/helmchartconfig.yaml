@@ -1,0 +1,19 @@
+# Customizes the Traefik chart bundled with K3s.
+# K3s merges these values into the kube-system/traefik HelmChart.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+
+spec:
+  valuesContent: |-
+    ports:
+      web:
+        http:
+          redirections:
+            # Cluster-wide default: redirect every HTTP request to HTTPS.
+            entryPoint:
+              to: websecure
+              scheme: https
+              permanent: true

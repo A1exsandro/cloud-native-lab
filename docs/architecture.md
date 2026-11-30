@@ -215,6 +215,12 @@ Responsibilities:
 - Ingress management
 - LoadBalancer services
 
+## HTTPS Redirect (AWS K3s)
+
+On the AWS K3s cluster, Traefik redirects every plain HTTP request to HTTPS (`web` → `websecure`, permanent) for all hosts. The setting is a cluster-wide default in `platform/kubernetes/platform/traefik/helmchartconfig.yaml`, a K3s `HelmChartConfig`, so new Ingresses do not need redirect annotations.
+
+cert-manager HTTP-01 challenges keep working: Let's Encrypt follows the redirect to HTTPS, and the solver Ingress is served on both entry points.
+
 ---
 
 # Storage
