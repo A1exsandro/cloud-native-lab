@@ -22,7 +22,15 @@ If the public applications are also down, the problem is not the administrator I
 | Restricted ports | TCP 22 (SSH) and TCP 6443 (Kubernetes API) |
 | Region | `us-east-2` |
 
-The value of `admin_cidr` is set in `terraform.tfvars`, which is git-ignored. The Terraform state is local and not committed. Run Terraform from the working directory that holds both files.
+The value of `admin_cidr` is set in `terraform.tfvars`, which is git-ignored. The Terraform state is local and not committed ([ADR-0013](../../adr/0013-local-terraform-state-encrypted-backup.md)).
+
+Run Terraform **only** from `~/2027/workspace/cloud-native-lab/infrastructure/terraform/environments/aws`, the single working directory that holds the state and tfvars (mode `600`). The older clone `~/cloud-native-lab` no longer holds state and must not be used.
+
+After every `terraform apply`, and after editing `terraform.tfvars`, back up both files (encrypted, pushed to the private backup repository):
+
+```bash
+./scripts/terraform-state-backup.sh
+```
 
 Never commit `terraform.tfvars`, state files or IP addresses.
 
