@@ -1626,3 +1626,27 @@ Close cloud-native-lab#16: deploy the Portfolio3d site (`A1exsandro/portfolio3d`
 | Component | Version |
 |---|---|
 | portfolio3d | 0.1.0 |
+
+---
+
+## 2026-11-30 — Cluster-wide HTTP to HTTPS Redirect
+
+### Objective
+
+Close cloud-native-lab#19: every public host served plain HTTP without a redirect. Make HTTPS the cluster-wide default instead of adding annotations to each Ingress.
+
+### Changes
+
+- Added `platform/kubernetes/platform/traefik/`: a K3s `HelmChartConfig` for `kube-system/traefik` that sets `ports.web.http.redirections.entryPoint` to `websecure`, scheme `https`, permanent. The values key was checked against the bundled chart (40.1.x); Traefik is 3.7.13.
+- Applied with `kubectl-aws apply -k platform/kubernetes/platform/traefik`. K3s re-ran `helm-install-traefik` and Traefik rolled out with the `--entryPoints.web.http.redirections.entryPoint.*` arguments. The rollout replaced the single Traefik pod, with a short interruption.
+- Documented the default in `docs/architecture.md`.
+
+### Validation
+
+- All six hosts (`nst.art.br`, `vocabulary.nst.art.br`, `api.vocabulary.nst.art.br`, `keycloak.nst.art.br`, `registry.nst.art.br`, `s3.nst.art.br`) answer `http://` with 301 to the same `https://` URL, keeping path and query. HTTPS status codes are unchanged.
+- A forced renewal of `portfolio3d-tls` succeeded, but Let's Encrypt reused the cached authorization, so it did not prove HTTP-01.
+- A fresh HTTP-01 challenge was then run with a temporary Let's Encrypt **staging** Issuer (new ACME account) and a test Certificate for `nst.art.br`: the domain was verified through the redirect. The temporary Issuer, Certificate and Secrets were deleted.
+
+### Rollback
+
+`kubectl-aws delete -k platform/kubernetes/platform/traefik`; K3s redeploys Traefik with the default values.
