@@ -11,7 +11,7 @@ Progress is tracked on the public [Cloud Native Lab project board](https://githu
 | Milestone | Goal | Status |
 |---|---|---|
 | v0.0 — Platform baseline | Running AWS K3s platform with real applications | ✅ Done |
-| [v0.1 — Foundation](https://github.com/A1exsandro/cloud-native-lab/milestone/1) | Backups, remote Terraform state, accurate docs | 🚧 In progress |
+| [v0.1 — Foundation](https://github.com/A1exsandro/cloud-native-lab/milestone/1) | Backups, Terraform state safety, accurate docs | 🚧 In progress |
 | [v0.2 — CI](https://github.com/A1exsandro/cloud-native-lab/milestone/2) | Automated validation, scanning and signed images | ⏳ Planned |
 | [v0.3 — GitOps](https://github.com/A1exsandro/cloud-native-lab/milestone/3) | Argo CD, deployments approved by pull request | ⏳ Planned |
 | [v0.4 — Security](https://github.com/A1exsandro/cloud-native-lab/milestone/4) | Pod Security, NetworkPolicies, admission policies | ⏳ Planned |
@@ -35,9 +35,9 @@ Delivered between July and November 2026 (see the [journal](journal.md) and [ADR
 
 Make the platform recoverable and the repository trustworthy before automating it.
 
-- Terraform state in an S3 backend with native locking.
-- Automated PostgreSQL backups to S3, with a tested restore.
-- Daily EBS snapshots with AWS Data Lifecycle Manager.
+- Terraform state consolidated in one working directory, with encrypted off-site backups ([ADR-0013](adr/0013-local-terraform-state-encrypted-backup.md)).
+- Automated PostgreSQL backups with encrypted off-site copies and a tested restore.
+- All at zero additional AWS cost: no S3 buckets or EBS snapshots.
 - Right-sized CPU requests, to leave room for platform services.
 - Documentation aligned with the running platform.
 

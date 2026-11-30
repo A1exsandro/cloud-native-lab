@@ -70,8 +70,8 @@ Details: [docs/architecture.md](docs/architecture.md).
 
 | Category | Today | Next |
 |---|---|---|
-| Cloud | AWS (`us-east-2`): VPC, Security Group, EC2, encrypted EBS | S3 remote state and backups (v0.1) |
-| Infrastructure as Code | Terraform | Terraform checks in CI (v0.2) |
+| Cloud | AWS (`us-east-2`): VPC, Security Group, EC2, encrypted EBS | Zero additional AWS cost by design |
+| Infrastructure as Code | Terraform, local state with encrypted off-site backup | Terraform checks in CI (v0.2) |
 | Configuration | Ansible, Debian 13 | |
 | Kubernetes | K3s (single node), containerd, Kustomize | Argo CD GitOps (v0.3) |
 | Ingress and TLS | Traefik, cert-manager, Let's Encrypt, cluster-wide HTTPS redirect | |
@@ -98,6 +98,7 @@ Every significant choice is an [Architecture Decision Record](docs/adr/). ADRs a
 | [0010](docs/adr/0010-application-repository-strategy.md) | Separate application repositories | Accepted |
 | [0011](docs/adr/0011-kubernetes-distribution-strategy.md) | K3s single node | Accepted |
 | [0012](docs/adr/0012-aws-single-node-k3s-platform.md) | AWS single-node K3s as the running platform | Accepted |
+| [0013](docs/adr/0013-local-terraform-state-encrypted-backup.md) | Local Terraform state with encrypted off-site backup (zero cost) | Accepted |
 
 Full log with dates and reasons: [docs/decisions.md](docs/decisions.md).
 
@@ -108,7 +109,7 @@ Full log with dates and reasons: [docs/decisions.md](docs/decisions.md).
 | Milestone | Goal | Status |
 |---|---|---|
 | v0.0 Platform baseline | AWS + K3s + real applications | ✅ |
-| [v0.1 Foundation](https://github.com/A1exsandro/cloud-native-lab/milestone/1) | Backups, remote Terraform state, accurate docs | 🚧 |
+| [v0.1 Foundation](https://github.com/A1exsandro/cloud-native-lab/milestone/1) | Backups, Terraform state safety, accurate docs | 🚧 |
 | [v0.2 CI](https://github.com/A1exsandro/cloud-native-lab/milestone/2) | Tests, scanning, signed images | ⏳ |
 | [v0.3 GitOps](https://github.com/A1exsandro/cloud-native-lab/milestone/3) | Argo CD, deployments approved by pull request | ⏳ |
 | [v0.4 Security](https://github.com/A1exsandro/cloud-native-lab/milestone/4) | Pod Security, NetworkPolicies, Kyverno | ⏳ |

@@ -22,6 +22,7 @@ Each decision is detailed in an Architecture Decision Record (ADR) under [`adr/`
 | [0010](adr/0010-application-repository-strategy.md) | 2026-11-04 | Independent application repositories; manifests live here | Clear ownership between apps and platform | Accepted |
 | [0011](adr/0011-kubernetes-distribution-strategy.md) | 2026-11-04 | K3s, single node, Kustomize | Lightweight, production-grade, fits a small node | Accepted (amended by 0012) |
 | [0012](adr/0012-aws-single-node-k3s-platform.md) | 2026-11-30 | AWS `us-east-2` single-node K3s is the running platform | OCI capacity unavailable, then no capacity in `sa-east-1`; align docs with reality | Accepted |
+| [0013](adr/0013-local-terraform-state-encrypted-backup.md) | 2026-11-30 | Local Terraform state with an encrypted off-site backup | Zero additional AWS cost; single operator | Accepted |
 
 ---
 
