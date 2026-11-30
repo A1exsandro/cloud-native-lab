@@ -2,6 +2,8 @@
 
 **Status:** Accepted  
 **Date:** 2026-11-04  
+
+> **Note (2026-11-30):** the K3s decision stands; the cloud target became AWS `us-east-2` instead of Contabo, and the local KVM environment remains for experiments. See [ADR-0012](0012-aws-single-node-k3s-platform.md).
 **Decision Makers:** Cloud Native Lab  
 **Related ADRs:** ADR-0006, ADR-0009, ADR-0010
 

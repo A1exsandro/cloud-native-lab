@@ -1,6 +1,6 @@
 # ADR-0002: Terraform Authentication Strategy
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0012](0012-aws-single-node-k3s-platform.md) (OCI was not implemented)
 - **Date:** 2026-07-16
 
 ## Context
