@@ -1650,3 +1650,26 @@ Close cloud-native-lab#19: every public host served plain HTTP without a redirec
 ### Rollback
 
 `kubectl-aws delete -k platform/kubernetes/platform/traefik`; K3s redeploys Traefik with the default values.
+
+---
+
+## 2026-11-30 — Documentation Aligned with the Running Platform
+
+### Objective
+
+Close cloud-native-lab#25: the README, roadmap and architecture still described the original Oracle Cloud plan (RKE2, MetalLB, Longhorn, Vault), while the platform runs on AWS with K3s.
+
+### Changes
+
+- ADR-0012 records the running platform: AWS `us-east-2`, single-node K3s, Traefik, cert-manager, local-path, in-cluster PostgreSQL, Keycloak, MinIO and registry. It lists which original components were dropped and which moved to later milestones.
+- ADR-0002 to ADR-0006 (OCI) are marked as superseded; ADR-0007, 0008, 0009 and 0011 carry a dated note pointing to ADR-0012. Their content was not rewritten.
+- `docs/decisions.md` lists all twelve ADRs with date, reason and status.
+- `docs/roadmap.md` follows the GitHub milestones v0.1 Foundation → v0.5 Observability, tracked on the public project board.
+- `docs/architecture.md` and `README.md` describe the running platform, with Mermaid diagrams, the current versus planned stack, and the Decision Log.
+
+### Verified Facts Used in the Docs
+
+- Encrypted root volume and IMDSv2 required, from the Terraform code.
+- Security Group: 80/443 public, 22 and 6443 restricted to the administrator CIDR.
+- Only the application containers run as non-root with all capabilities dropped; platform services are scheduled for the same hardening in v0.4.
+- No IPs, account IDs or credentials are included.

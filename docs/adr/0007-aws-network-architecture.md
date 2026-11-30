@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-03
+
+> **Note (2026-11-30):** this network design is still in use, but the environment runs in `us-east-2` (Ohio), not `sa-east-1`, where the required instance capacity was not available. See [ADR-0012](0012-aws-single-node-k3s-platform.md).
 - **Decision Makers:** Cloud Native Lab
 - **Related ADR:** ADR-0006 - Compute Architecture
 

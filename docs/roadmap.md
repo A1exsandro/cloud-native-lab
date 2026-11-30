@@ -1,191 +1,100 @@
 # Roadmap
 
-This roadmap defines the planned evolution of the Cloud Native Lab project.
+The roadmap is organized in milestones. Each milestone is a GitHub milestone, delivered through issues and pull requests, and closed with a GitHub Release.
 
-The project is organized into milestones, where each milestone delivers a functional improvement to the platform while maintaining a production-like approach.
-
----
-
-# Project Status
-
-| Milestone | Status |
-|-----------|--------|
-| Project Planning | ✅ Completed |
-| Architecture Definition | ✅ Completed |
-| Repository Structure | 🚧 In Progress |
-| Infrastructure Provisioning | ⏳ Planned |
-| Kubernetes Platform | ⏳ Planned |
-| GitOps | ⏳ Planned |
-| Platform Services | ⏳ Planned |
-| Observability | ⏳ Planned |
-| Sample Applications | ⏳ Planned |
-| CI/CD | ⏳ Planned |
+Progress is tracked on the public [Cloud Native Lab project board](https://github.com/users/A1exsandro/projects/3).
 
 ---
 
-# Milestone 1 — Project Foundation
+# Status
 
-## Goal
-
-Establish the project foundation, documentation and development workflow.
-
-### Deliverables
-
-- Project repository
-- Git workflow
-- Documentation
-- ADR structure
-- Project conventions
-
-Status: 🚧 In Progress
+| Milestone | Goal | Status |
+|---|---|---|
+| v0.0 — Platform baseline | Running AWS K3s platform with real applications | ✅ Done |
+| [v0.1 — Foundation](https://github.com/A1exsandro/cloud-native-lab/milestone/1) | Backups, remote Terraform state, accurate docs | 🚧 In progress |
+| [v0.2 — CI](https://github.com/A1exsandro/cloud-native-lab/milestone/2) | Automated validation, scanning and signed images | ⏳ Planned |
+| [v0.3 — GitOps](https://github.com/A1exsandro/cloud-native-lab/milestone/3) | Argo CD, deployments approved by pull request | ⏳ Planned |
+| [v0.4 — Security](https://github.com/A1exsandro/cloud-native-lab/milestone/4) | Pod Security, NetworkPolicies, admission policies | ⏳ Planned |
+| [v0.5 — Observability](https://github.com/A1exsandro/cloud-native-lab/milestone/5) | Metrics, logs, dashboards and alerts | ⏳ Planned |
 
 ---
 
-# Milestone 2 — Infrastructure as Code
+# v0.0 — Platform Baseline ✅
 
-## Goal
+Delivered between July and November 2026 (see the [journal](journal.md) and [ADR-0012](adr/0012-aws-single-node-k3s-platform.md)).
 
-Provision the Oracle Cloud infrastructure using Terraform.
-
-### Deliverables
-
-- Networking
-- Virtual Cloud Network (VCN)
-- Security Lists
-- Compute Instances
-- Block Volumes
-
-Status: ⏳ Planned
+- AWS VPC, Security Group and EC2 instance with Terraform; Debian 13 configured with Ansible.
+- Single-node K3s with Traefik and cert-manager (Let's Encrypt), HTTP redirected to HTTPS cluster-wide.
+- PostgreSQL, Keycloak, MinIO and a private image registry, all in-cluster.
+- Applications: Vocabulary (React frontend, FastAPI backend, Keycloak authentication) and the Portfolio3d website.
+- Issue-first workflow with ADRs and a technical journal.
 
 ---
 
-# Milestone 3 — Server Configuration
+# v0.1 — Foundation 🚧
 
-## Goal
+Make the platform recoverable and the repository trustworthy before automating it.
 
-Configure all virtual machines using Ansible.
-
-### Deliverables
-
-- Debian hardening
-- SSH configuration
-- System updates
-- Required packages
-- Kubernetes prerequisites
-
-Status: ⏳ Planned
+- Terraform state in an S3 backend with native locking.
+- Automated PostgreSQL backups to S3, with a tested restore.
+- Daily EBS snapshots with AWS Data Lifecycle Manager.
+- Right-sized CPU requests, to leave room for platform services.
+- Documentation aligned with the running platform.
 
 ---
 
-# Milestone 4 — Kubernetes Platform
+# v0.2 — CI
 
-## Goal
+Every change is validated automatically, and every image is scanned and signed.
 
-Deploy a production-like RKE2 cluster.
-
-### Deliverables
-
-- RKE2
-- Control Plane
-- Worker Nodes
-- kubeconfig
-- Cluster validation
-
-Status: ⏳ Planned
+- GitHub Actions in the application repositories: lint, tests, image build, Trivy scan, SBOM, cosign signature, push to the private registry.
+- GitHub Actions in this repository: Kustomize render with kubeconform and kube-linter; Terraform fmt, validate and tflint; Trivy IaC scan; gitleaks.
+- Branch protection requiring checks on `main` and `develop`.
+- Renovate for dependency and base image updates.
 
 ---
 
-# Milestone 5 — Platform Services
+# v0.3 — GitOps
 
-## Goal
+The cluster converges to Git, and a pull request is the deployment approval.
 
-Deploy the core Cloud Native platform components.
-
-### Deliverables
-
-- Traefik
-- MetalLB
-- Longhorn
-- ArgoCD
-- Vault
-- External Secrets
-
-Status: ⏳ Planned
+- Argo CD managing `platform/kubernetes`, with Keycloak single sign-on.
+- Release flow: an application tag builds and signs the image, CI opens an image bump pull request here, merging it deploys, and a smoke test runs after sync.
+- Sealed Secrets, so encrypted secrets can live in Git.
 
 ---
 
-# Milestone 6 — Observability
+# v0.4 — Security
 
-## Goal
+Defense in depth inside the cluster and on AWS.
 
-Provide monitoring and logging for the platform.
-
-### Deliverables
-
-- Prometheus
-- Grafana
-- Loki
-- Dashboards
-- Alerts
-
-Status: ⏳ Planned
+- Pod Security Admission: `restricted` for applications, `baseline` for infrastructure.
+- Default-deny NetworkPolicies with explicit allows.
+- Kyverno: only signed images from the private registry, no `:latest`, non-root, resource limits.
+- AWS review: SSH access, IMDSv2, volume encryption, public exposure of the registry and object storage.
 
 ---
 
-# Milestone 7 — Applications
+# v0.5 — Observability
 
-## Goal
+See problems before users do.
 
-Deploy sample applications demonstrating the platform capabilities.
-
-### Deliverables
-
-- PostgreSQL
-- Keycloak
-- FastAPI
-- React
-- MinIO
-
-Status: ⏳ Planned
+- Trimmed kube-prometheus-stack (Prometheus, Alertmanager, Grafana with Keycloak SSO).
+- Loki for logs; Traefik and cert-manager metrics.
+- Alerts: certificates, crash loops, disk usage, failed backups.
+- External uptime monitoring, which still works when the node is down.
 
 ---
 
-# Milestone 8 — Automation
+# Later
 
-## Goal
-
-Automate validation and deployment workflows.
-
-### Deliverables
-
-- GitHub Actions
-- CI
-- CD
-- Validation workflows
-
-Status: ⏳ Planned
-
----
-
-# Future Improvements
-
-The following items are intentionally outside the initial scope but may be implemented in future iterations.
-
-- High Availability control plane
-- Multi-node Longhorn optimization
-- External DNS
-- Cert Manager
-- Harbor Registry
-- Policy enforcement (Kyverno)
-- Backup strategy
-- Disaster Recovery
-- Cost monitoring
-- Multi-environment deployments
+- Multi-node cluster or a second environment.
+- External DNS management.
+- Disaster recovery drills.
+- Cost monitoring.
 
 ---
 
 # Guiding Philosophy
 
-The roadmap prioritizes learning, reproducibility and production-oriented practices over rapid implementation.
-
-Every milestone should leave the platform in a stable and documented state before progressing to the next phase.
+Small, verifiable steps. Each milestone leaves the platform working, documented and easier to operate than before.

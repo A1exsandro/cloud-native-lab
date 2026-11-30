@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-03
+
+> **Note (2026-11-30):** the running Security Group allows 80/443 publicly and 22/6443 only from the administrator CIDR, in `us-east-2`. See [ADR-0012](0012-aws-single-node-k3s-platform.md).
 - **Decision Makers:** Cloud Native Lab
 - **Related ADR:** ADR-0007 - AWS Network Architecture
 
