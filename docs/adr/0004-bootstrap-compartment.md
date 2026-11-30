@@ -1,6 +1,6 @@
 # ADR-0004 — Bootstrap Terraform Layer For Compartments
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0012](0012-aws-single-node-k3s-platform.md) (OCI was not implemented)
 
 **Date:** 2026-07-31
 

@@ -2,6 +2,8 @@
 
 **Status:** Accepted  
 **Date:** 2026-11-03  
+
+> **Note (2026-11-30):** OCI is no longer the primary cloud; AWS is the only running environment. See [ADR-0012](0012-aws-single-node-k3s-platform.md).
 **Decision Makers:** Cloud Native Lab  
 **Related ADRs:** ADR-0001, ADR-0002, ADR-0003, ADR-0006, ADR-0007, ADR-0008
 

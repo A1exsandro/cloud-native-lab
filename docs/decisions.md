@@ -1,49 +1,44 @@
 # Architecture Decisions
 
-This document provides a chronological overview of the major architectural decisions made throughout the Cloud Native Lab project.
+This document is the chronological index of the architectural decisions made in the Cloud Native Lab.
 
-Detailed discussions are documented as Architecture Decision Records (ADRs).
+Each decision is detailed in an Architecture Decision Record (ADR) under [`adr/`](adr/). ADRs are never rewritten: when a decision changes, a new ADR supersedes or amends the old one, so the history of *why* stays visible.
 
 ---
 
 # Decision Log
 
-| Date | Decision | Status | ADR |
-|------|----------|--------|-----|
-| 2026-07-16 | Define project principles | Accepted | ADR-0001 |
-| 2026-07-16 | Use OCI CLI configuration for initial Terraform authentication | Accepted | ADR-0002 |
-| 2026-07-16 | Adopt a modular single-VCN network architecture | Accepted | ADR-0003 |
-| 2026-07-31 | Introduce a bootstrap Terraform layer for compartment creation | Accepted | ADR-0004 |
-| 2026-07-31 | Keep NAT Gateway disabled by default in the Always Free environment | Accepted | ADR-0005 |
+| ADR | Date | Decision | Why (short) | Status |
+|---|---|---|---|---|
+| [0001](adr/0001-project-principles.md) | 2026-07-16 | Project principles: IaC first, GitOps, documentation first, security by default | Shared criteria for every later decision | Accepted |
+| [0002](adr/0002-terraform-authentication.md) | 2026-07-16 | Terraform authenticates to OCI with the CLI profile | Simplest supported option to start | Superseded by 0012 |
+| [0003](adr/0003-network-architecture.md) | 2026-07-16 | Single-VCN modular network on OCI | Simple segmentation within Always Free | Superseded by 0012 |
+| [0004](adr/0004-bootstrap-compartment.md) | 2026-07-31 | Bootstrap Terraform layer for OCI compartments | Separate account-level resources from workloads | Superseded by 0012 |
+| [0005](adr/0005-nat-gateway-rollout.md) | 2026-07-31 | NAT Gateway disabled by default on OCI | Stay within Always Free limits | Superseded by 0012 |
+| [0006](adr/0006-compute-architecture.md) | 2026-11-03 | OCI ARM A1.Flex instance | Largest Always Free shape | Superseded by 0012 |
+| [0007](adr/0007-aws-network-architecture.md) | 2026-11-03 | Dedicated AWS VPC, public subnet, no NAT Gateway | Low cost, enough for a single node | Accepted (amended by 0012) |
+| [0008](adr/0008-aws-security-groups-strategy.md) | 2026-11-03 | Security Groups as the primary firewall, deny by default | Least privilege; admin ports only from the admin CIDR | Accepted (amended by 0012) |
+| [0009](adr/0009-multi-cloud-strategy.md) | 2026-11-03 | Progressive evolution: local → remote → multi-cloud | Learn and validate locally before paying for cloud | Accepted (amended by 0012) |
+| [0010](adr/0010-application-repository-strategy.md) | 2026-11-04 | Independent application repositories; manifests live here | Clear ownership between apps and platform | Accepted |
+| [0011](adr/0011-kubernetes-distribution-strategy.md) | 2026-11-04 | K3s, single node, Kustomize | Lightweight, production-grade, fits a small node | Accepted (amended by 0012) |
+| [0012](adr/0012-aws-single-node-k3s-platform.md) | 2026-11-30 | AWS `us-east-2` single-node K3s is the running platform | OCI capacity unavailable, then no capacity in `sa-east-1`; align docs with reality | Accepted |
 
 ---
 
 # Decision Status
 
-Possible decision states:
-
-- Proposed
-- Accepted
-- Deprecated
-- Superseded
+- **Proposed** — under discussion.
+- **Accepted** — in effect.
+- **Amended** — still in effect, with details changed by a later ADR.
+- **Superseded** — replaced by a later ADR; kept for history.
+- **Deprecated** — no longer relevant, with no replacement.
 
 ---
 
 # Decision Process
 
-Significant architectural decisions follow this process:
-
-1. Identify the problem
-2. Evaluate alternatives
-3. Document the rationale
-4. Create an ADR
-5. Implement
-6. Review if necessary
-
----
-
-# Philosophy
-
-Architectural decisions should be explicit.
-
-Recording decisions helps explain not only **what** was implemented, but also **why** it was implemented.
+1. Open an issue describing the problem.
+2. Evaluate alternatives.
+3. Write the ADR (from [`adr/template.md`](adr/template.md)) in the same pull request as the change, or before it.
+4. Implement and record the result in the [journal](journal.md).
+5. Revisit the decision when its context changes.
