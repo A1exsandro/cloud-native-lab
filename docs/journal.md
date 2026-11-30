@@ -1673,3 +1673,30 @@ Close cloud-native-lab#25: the README, roadmap and architecture still described 
 - Security Group: 80/443 public, 22 and 6443 restricted to the administrator CIDR.
 - Only the application containers run as non-root with all capabilities dropped; platform services are scheduled for the same hardening in v0.4.
 - No IPs, account IDs or credentials are included.
+
+---
+
+## 2026-11-30 — Terraform State Consolidated with an Encrypted Off-site Backup
+
+### Objective
+
+Close cloud-native-lab#10: the AWS Terraform state and tfvars existed only in an older clone, in one copy, with mode `664`, and `admin_cidr` had drifted.
+
+### Constraint
+
+A remote S3 backend was proposed and rejected: this study project adds **no AWS cost**, not even cents. Recorded in ADR-0013.
+
+### Changes
+
+- Moved `terraform.tfstate`, its backup and `terraform.tfvars` to `infrastructure/terraform/environments/aws` in the workspace clone, mode `600`, git-ignored. `terraform init` found the 12 managed resources.
+- The first `plan` showed one in-place change on the Security Group: `admin_cidr` in tfvars no longer matched the 22/6443 rules edited in the console. The values were compared without printing them; the AWS rules matched the current administrator IP, so tfvars was aligned with them.
+- `terraform plan`: **No changes**.
+- Added `scripts/terraform-state-backup.sh`: encrypts state and tfvars with `gpg --symmetric` (AES-256), verifies each file decrypts to the original, then commits and pushes to the private repository `cloud-native-lab-backups`, whose `.gitignore` rejects anything that is not `*.gpg`. The passphrase is a local file with mode `600`, also kept in a password manager.
+- First backup pushed. A fresh clone of the backup repository decrypted to files identical to the originals.
+- The older clone's state files (including the `sa-east-1` ones) and tfvars were moved to a local archive with mode `700`; that clone can no longer apply.
+- ADR-0013, runbook `guides/aws/admin-ip-update.md` (single working directory, backup after every apply), README, roadmap and architecture updated for the zero-cost approach.
+
+### Pending
+
+- The archived `sa-east-1` state lists 10 network resources (VPC, subnets, Internet Gateway, routes, Security Group; no compute, no cost). An organization SCP denies the region to the Terraform user, so they must be checked from the console.
+- Related: #24 (EBS snapshots) was closed as not planned because snapshots have a storage cost; #23 was rescoped to encrypted off-site copies.
