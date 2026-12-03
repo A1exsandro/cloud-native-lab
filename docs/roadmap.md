@@ -11,8 +11,8 @@ Progress is tracked on the public [Cloud Native Lab project board](https://githu
 | Milestone | Goal | Status |
 |---|---|---|
 | v0.0 — Platform baseline | Running AWS K3s platform with real applications | ✅ Done |
-| [v0.1 — Foundation](https://github.com/A1exsandro/cloud-native-lab/milestone/1) | Backups, Terraform state safety, accurate docs | 🚧 In progress |
-| [v0.2 — CI](https://github.com/A1exsandro/cloud-native-lab/milestone/2) | Automated validation, scanning and signed images | ⏳ Planned |
+| [v0.1 — Foundation](https://github.com/A1exsandro/cloud-native-lab/milestone/1) | Backups, Terraform state safety, accurate docs | ✅ Done ([v0.1.0](https://github.com/A1exsandro/cloud-native-lab/releases/tag/v0.1.0)) |
+| [v0.2 — CI](https://github.com/A1exsandro/cloud-native-lab/milestone/2) | Automated validation, scanning and signed images | 🚧 Next |
 | [v0.3 — GitOps](https://github.com/A1exsandro/cloud-native-lab/milestone/3) | Argo CD, deployments approved by pull request | ⏳ Planned |
 | [v0.4 — Security](https://github.com/A1exsandro/cloud-native-lab/milestone/4) | Pod Security, NetworkPolicies, admission policies | ⏳ Planned |
 | [v0.5 — Observability](https://github.com/A1exsandro/cloud-native-lab/milestone/5) | Metrics, logs, dashboards and alerts | ⏳ Planned |
@@ -31,7 +31,7 @@ Delivered between July and November 2026 (see the [journal](journal.md) and [ADR
 
 ---
 
-# v0.1 — Foundation 🚧
+# v0.1 — Foundation ✅
 
 Make the platform recoverable and the repository trustworthy before automating it.
 
