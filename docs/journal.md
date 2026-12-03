@@ -1727,3 +1727,28 @@ Close cloud-native-lab#23: the `vocabulary` and `keycloak` databases had only on
 - MinIO buckets hold about 3 MB (54 objects); they fit the same approach and are a follow-up.
 - Runbook: `docs/guides/postgresql/backup-restore.md`.
 - Found while working: the admin password in `postgresql-credentials` is stale. It is not used by any running workload, but rebuilding PostgreSQL from that Secret would set a different password than the one in use today.
+
+---
+
+## 2026-12-03 — Encrypted Off-site Backup of MinIO Buckets
+
+### Objective
+
+Close cloud-native-lab#35: the Vocabulary media (`vocabulary-audio`, `vocabulary-images`) existed only on the node's disk.
+
+### Changes
+
+- MinIO policy `backup-readonly` (`ListBucket`, `GetBucketLocation`, `GetObject` on the two buckets), versioned in `platform/kubernetes/overlays/aws/minio/policies/`, and user `backup-reader` attached to it. The admin steps used the root credentials read from the in-cluster Secret into an `mc` environment alias, never printed or saved. The saved `mc` aliases were not used: some point to `127.0.0.1:9000` or to other environments.
+- A write through `backup-reader` is refused (*Insufficient permissions*).
+- `scripts/minio-backup-offsite.sh`: mirrors each bucket into `/dev/shm`, checks object count and bytes against the server listing, packs and encrypts with `gpg` (AES-256), verifies the archive, and pushes to the private backup repository. Refuses buckets above 100 MiB.
+- `scripts/minio-restore-test.sh`: restores the archives into a throwaway local MinIO (the cluster's image, bound to `127.0.0.1`) and compares every object's key, size and ETag with production.
+
+### Validation
+
+- Backup `minio/20261203T230652Z`: `vocabulary-audio` 44 objects / 967,680 bytes, `vocabulary-images` 10 objects / 1,705,934 bytes.
+- Restore test: keys, sizes and ETags identical to production for all 54 objects. The temporary container and RAM staging were removed.
+
+### Notes
+
+- Runbook: `docs/guides/minio/backup-restore.md`.
+- With #23, every piece of application data now has a verified, encrypted off-site copy, at zero additional AWS cost.
