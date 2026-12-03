@@ -96,4 +96,4 @@ Restoring overwrites live data. Get explicit approval first, and take a fresh of
 
 ## 5. MinIO Objects
 
-Not covered yet. On 2026-12-03 the buckets held about 3 MB (`vocabulary-audio`: 44 objects, `vocabulary-images`: 10 objects), small enough for the same encrypted off-site approach. Tracked as a follow-up.
+Covered by the [MinIO backup runbook](../minio/backup-restore.md): `./scripts/minio-backup-offsite.sh` and `./scripts/minio-restore-test.sh`.
