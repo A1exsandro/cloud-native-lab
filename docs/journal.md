@@ -1752,3 +1752,42 @@ Close cloud-native-lab#35: the Vocabulary media (`vocabulary-audio`, `vocabulary
 
 - Runbook: `docs/guides/minio/backup-restore.md`.
 - With #23, every piece of application data now has a verified, encrypted off-site copy, at zero additional AWS cost.
+
+---
+
+## 2026-12-03 — Right-sized Resource Requests
+
+### Objective
+
+Close cloud-native-lab#26: workloads reserved 1250m (62%) of the node's 2 CPUs while using about 15m in total, which would block Argo CD and monitoring from being scheduled in v0.3 and v0.5.
+
+### Changes
+
+| Workload | CPU request | Memory request | Measured before |
+|---|---|---|---|
+| PostgreSQL | 250m → 100m | 256Mi | 1m / 72Mi |
+| Keycloak | 250m → 100m | 512Mi → 640Mi | 2m / 581Mi |
+| MinIO | 250m → 50m | 512Mi → 384Mi | 1m / 247Mi |
+| Registry | 100m → 25m | 128Mi → 64Mi | 1m / 29Mi |
+| vocabulary-api | 100m → 50m | 256Mi → 160Mi | 2m / 90Mi |
+| vocabulary-app | 50m → 10m | 64Mi → 32Mi | 1m / 2Mi |
+| portfolio3d | 50m → 10m | 64Mi → 32Mi | 1m / 2Mi |
+
+- Limits were not changed. Keycloak's memory request went **up**: it used more than it requested, which made it a likely eviction candidate under memory pressure.
+- The measurement is a single `kubectl top` sample: metrics-server keeps no history. Memory values keep headroom for that reason.
+
+### Applying without the Secret source files
+
+Before the change, a server-side diff confirmed that the seven live workloads matched Git exactly. The Secret source files of the PostgreSQL, Keycloak, MinIO and registry overlays only exist in an older clone outside the workspace, so `apply -k` could not run from here. The overlays were rendered in a scratch copy with placeholder Secret files, and only the Deployments and StatefulSets were applied, one at a time, waiting for each rollout. No Secret was touched.
+
+Order and rollout times: portfolio3d, vocabulary-app (12 s), registry (14 s), vocabulary-api (23 s), MinIO (13 s), PostgreSQL (3 s), Keycloak (62 s).
+
+### Validation
+
+- Node allocation: CPU 1250m (62%) → **545m (27%)**, memory 1932Mi (24%) → 1708Mi (21%).
+- All pods running, no restarts or OOM kills; a second server-side diff showed no drift.
+- Frontend, API docs, Keycloak realm, portfolio and MinIO health returned HTTP 200; the registry returned the expected 401.
+
+### Lesson
+
+vocabulary-api restarted before PostgreSQL, and its SQLAlchemy engine has no `pool_pre_ping`: the connection pooled at start-up pointed to the old PostgreSQL pod, so the first request would have failed. The API was restarted again, and a fresh connection to `vocabulary` was confirmed in `pg_stat_activity`. When several workloads restart, restart PostgreSQL before its clients.
