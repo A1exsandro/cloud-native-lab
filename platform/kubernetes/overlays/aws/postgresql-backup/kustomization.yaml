@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../base/postgresql-backup
+
+# backup_user is a read-only role (pg_read_all_data) created for these
+# backups. Its password file is git-ignored: secrets/backup-password.
+secretGenerator:
+  - name: postgresql-backup-credentials
+    namespace: database
+    literals:
+      - PGUSER=backup_user
+    files:
+      - PGPASSWORD=secrets/backup-password
+
+generatorOptions:
+  disableNameSuffixHash: true
