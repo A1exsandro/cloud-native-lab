@@ -109,6 +109,7 @@ echo
 
 PASSWORD_HASH="$(printf '%s' "${VM_PASSWORD}" | openssl passwd -6 -stdin)"
 
+# shellcheck disable=SC2016 # literal '$6$' prefix of a SHA-512 crypt hash
 [[ "${PASSWORD_HASH}" == '$6$'* ]] \
     || error "Could not generate SHA-512 password hash."
 

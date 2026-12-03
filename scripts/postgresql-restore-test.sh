@@ -26,6 +26,7 @@ POD=postgresql-0
 
 die() { echo "error: $*" >&2; exit 1; }
 
+# shellcheck disable=SC2012 # directory names are UTC timestamps
 stamp="${1:-$(ls -1 "$BACKUP_REPO_DIR/postgresql" | sort | tail -n 1)}"
 src="$BACKUP_REPO_DIR/postgresql/$stamp"
 [[ -d "$src" ]] || die "backup not found: $src"
@@ -40,6 +41,7 @@ where table_type = 'BASE TABLE' and table_schema not in ('pg_catalog', 'informat
 order by 1;"
 
 container="cnl-restore-test-$$"
+# shellcheck disable=SC2329 # invoked by the EXIT trap
 cleanup() { docker rm -f "$container" > /dev/null 2>&1 || true; }
 trap cleanup EXIT
 
@@ -63,6 +65,7 @@ for db in $DATABASES; do
         --no-owner --no-privileges --exit-on-error
 
   restored="$(docker exec "$container" psql -U postgres -d "$db" -Atc "$COUNT_SQL")"
+    # shellcheck disable=SC2016 # $POSTGRES_USER, $1 and $2 expand inside the pod
   production="$(kubectl exec -n "$NAMESPACE" "$POD" -- \
     sh -c 'exec psql -U "$POSTGRES_USER" -d "$1" -Atc "$2"' _ "$db" "$COUNT_SQL")"
 
