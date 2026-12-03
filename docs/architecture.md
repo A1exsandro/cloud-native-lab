@@ -176,7 +176,7 @@ All persistent volumes use local-path on the node's single EBS volume:
 
 Longhorn was not adopted: replication adds nothing on a single node. Data protection comes from backups, delivered in v0.1:
 
-- Daily PostgreSQL dumps in the cluster, plus encrypted off-site copies (workstation and a private repository), with a tested restore.
+- Daily PostgreSQL dumps in the cluster (read-only `backup_user`, 7-day retention), plus encrypted off-site copies (workstation and a private repository), with a scripted restore test. See [the runbook](guides/postgresql/backup-restore.md).
 - No EBS snapshots or S3 buckets: the lab adds no AWS cost beyond the running instance.
 
 The Terraform state is local to one working directory and backed up the same way, encrypted ([ADR-0013](adr/0013-local-terraform-state-encrypted-backup.md)).
