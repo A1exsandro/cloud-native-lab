@@ -1791,3 +1791,43 @@ Order and rollout times: portfolio3d, vocabulary-app (12 s), registry (14 s), vo
 ### Lesson
 
 vocabulary-api restarted before PostgreSQL, and its SQLAlchemy engine has no `pool_pre_ping`: the connection pooled at start-up pointed to the old PostgreSQL pod, so the first request would have failed. The API was restarted again, and a fresh connection to `vocabulary` was confirmed in `pg_stat_activity`. When several workloads restart, restart PostgreSQL before its clients.
+
+---
+
+## 2026-12-03 — Registry Cleanup and Garbage Collection
+
+### Objective
+
+Close cloud-native-lab#6: remove `vocabulary-api` 0.0.2 and 0.0.3, which carry `-dirty` revision labels and cannot be rebuilt from Git, and reclaim their layers.
+
+### Checks Before Deletion
+
+- Production runs `vocabulary-api:0.0.5`; 0.0.4 stays as the rollback target (it requires reversing the `user_categories` rename first, see 2026-11-13).
+- No pod or manifest referenced 0.0.2 or 0.0.3. Only two old ReplicaSets with zero replicas did; `kubectl rollout undo` to them is no longer possible, which is intended.
+- All eight tags had distinct digests, so deleting 0.0.2 and 0.0.3 by digest could not remove a kept tag.
+
+### Changes
+
+- Deleted `vocabulary-api` 0.0.2 and 0.0.3 by digest through the Registry API (HTTP 202 each).
+- Garbage-collection dry-run: 44 blobs marked, 18 eligible, about 0.7 MB. The large layers are shared with 0.0.4 and 0.0.5.
+- Ran the collection with the registry in read-only mode (`REGISTRY_STORAGE_MAINTENANCE_READONLY`), then removed the variable, with two short restarts. The live Deployment matches Git again.
+- Credentials were read from the pull Secret into a temporary `netrc` file (mode 600), never printed, and deleted afterwards.
+- New runbook: `docs/guides/registry/cleanup.md`.
+
+### Result
+
+| | Before | After |
+|---|---|---|
+| Tags | 8 | 6 |
+| Disk usage | 187,720 KiB | 187,136 KiB |
+
+Remaining tags: `minio-community:7aac2a2`, `portfolio3d:0.1.0`, `vocabulary-api` 0.0.4 and 0.0.5, `vocabulary-app` 0.0.4 and 0.0.5.
+
+### Validation
+
+- Every manifest and blob of the six remaining tags returned HTTP 200.
+- A temporary pod pulled `vocabulary-api:0.0.4` with `imagePullPolicy: Always` and exited successfully; it was then deleted.
+
+### Note
+
+The space gain is small because the deleted tags shared almost all layers with the kept ones. The value of this change is a registry where every tag can be traced to a Git commit, and a tested procedure for future cleanups.
