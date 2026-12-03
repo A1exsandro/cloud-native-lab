@@ -46,6 +46,7 @@ for db in $DATABASES; do
   sumfile="$(mktemp)"
 
   # Dump in the pod (local socket), hash and encrypt on the fly.
+    # shellcheck disable=SC2016 # $POSTGRES_USER and $1 expand inside the pod
   kubectl exec -n "$NAMESPACE" "$POD" -- \
       sh -c 'exec pg_dump --format=custom -U "$POSTGRES_USER" --dbname="$1"' _ "$db" \
     | tee >(sha256sum > "$sumfile") \

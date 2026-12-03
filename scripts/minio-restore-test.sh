@@ -28,6 +28,7 @@ MINIO_IMAGE="${MINIO_IMAGE:-registry.nst.art.br/minio-community:7aac2a2}"
 
 die() { echo "error: $*" >&2; exit 1; }
 
+# shellcheck disable=SC2012 # directory names are UTC timestamps
 stamp="${1:-$(ls -1 "$BACKUP_REPO_DIR/minio" | sort | tail -n 1)}"
 src="$BACKUP_REPO_DIR/minio/$stamp"
 [[ -d "$src" ]] || die "backup not found: $src"
@@ -40,6 +41,7 @@ unset secret_key
 gpg_opts=(--batch --quiet --pinentry-mode loopback --passphrase-file "$PASSPHRASE_FILE")
 stage="$(mktemp -d /dev/shm/cnl-minio-restore.XXXXXX)"
 container="cnl-minio-restore-test-$$"
+# shellcheck disable=SC2329 # invoked by the EXIT trap
 cleanup() { docker rm -f "$container" > /dev/null 2>&1 || true; rm -rf "$stage"; }
 trap cleanup EXIT
 
