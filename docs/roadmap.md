@@ -36,7 +36,7 @@ Delivered between July and November 2026 (see the [journal](journal.md) and [ADR
 Make the platform recoverable and the repository trustworthy before automating it.
 
 - Terraform state consolidated in one working directory, with encrypted off-site backups ([ADR-0013](adr/0013-local-terraform-state-encrypted-backup.md)).
-- Automated PostgreSQL backups with encrypted off-site copies and a tested restore.
+- Automated PostgreSQL backups and MinIO bucket copies, encrypted off-site, with tested restores.
 - All at zero additional AWS cost: no S3 buckets or EBS snapshots.
 - Right-sized CPU requests, to leave room for platform services.
 - Documentation aligned with the running platform.

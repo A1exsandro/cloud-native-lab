@@ -109,6 +109,21 @@ Updating the administrator CIDR is described in [guides/aws/admin-ip-update.md](
 
 Terraform lives in `infrastructure/terraform/environments/aws`; Ansible in `infrastructure/ansible`.
 
+### Resource requests
+
+Requests follow measured usage plus headroom, so the scheduler keeps room for platform services (Argo CD, monitoring). Limits are unchanged and allow bursts, such as Keycloak's start-up.
+
+| Workload | CPU request | Memory request |
+|---|---|---|
+| PostgreSQL | 100m | 256Mi |
+| Keycloak | 100m | 640Mi |
+| MinIO | 50m | 384Mi |
+| vocabulary-api | 50m | 160Mi |
+| Registry | 25m | 64Mi |
+| vocabulary-app, portfolio3d | 10m each | 32Mi each |
+
+On 2026-12-03 the node had 545m (27%) of its CPU and 1708Mi (21%) of its memory reserved, including K3s add-ons. Revisit the values with real history once Grafana arrives in v0.5.
+
 ---
 
 # Kubernetes Platform
