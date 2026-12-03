@@ -1696,7 +1696,7 @@ A remote S3 backend was proposed and rejected: this study project adds **no AWS 
 - The older clone's state files (including the `sa-east-1` ones) and tfvars were moved to a local archive with mode `700`; that clone can no longer apply.
 - ADR-0013, runbook `guides/aws/admin-ip-update.md` (single working directory, backup after every apply), README, roadmap and architecture updated for the zero-cost approach.
 
-### Pending
+### `sa-east-1` Check (2026-12-03)
 
-- The archived `sa-east-1` state lists 10 network resources (VPC, subnets, Internet Gateway, routes, Security Group; no compute, no cost). An organization SCP denies the region to the Terraform user, so they must be checked from the console.
+The archived `sa-east-1` state listed 10 network resources (VPC, subnets, Internet Gateway, routes, Security Group). An organization SCP denies the region to the Terraform user, so the administrator checked it from the AWS console: **no resources remain in `sa-east-1`**. The archived state files are kept only for history.
 - Related: #24 (EBS snapshots) was closed as not planned because snapshots have a storage cost; #23 was rescoped to encrypted off-site copies.
