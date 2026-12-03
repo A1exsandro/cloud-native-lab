@@ -1,0 +1,98 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgresql-backup
+  namespace: database
+  labels:
+    app.kubernetes.io/name: postgresql-backup
+    app.kubernetes.io/part-of: cloud-native-lab
+
+spec:
+  schedule: "0 3 * * *"
+  timeZone: America/Cuiaba
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      ttlSecondsAfterFinished: 604800
+
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: postgresql-backup
+            app.kubernetes.io/part-of: cloud-native-lab
+
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            fsGroup: 999
+            seccompProfile:
+              type: RuntimeDefault
+
+          containers:
+            - name: backup
+              # Same major version as the server, so pg_dump can read it.
+              image: postgres:18.6-bookworm
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/sh", "/scripts/backup.sh"]
+
+              env:
+                - name: PGHOST
+                  value: postgresql.database.svc.cluster.local
+                - name: PGPORT
+                  value: "5432"
+                # Dedicated read-only role (pg_read_all_data), not the admin.
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgresql-backup-credentials
+                      key: PGUSER
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgresql-backup-credentials
+                      key: PGPASSWORD
+                - name: DATABASES
+                  value: "vocabulary keycloak"
+                - name: RETENTION_DAYS
+                  value: "7"
+
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
+
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: postgresql-backups
+            - name: scripts
+              configMap:
+                name: postgresql-backup-script

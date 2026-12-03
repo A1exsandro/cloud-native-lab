@@ -1700,3 +1700,30 @@ A remote S3 backend was proposed and rejected: this study project adds **no AWS 
 
 The archived `sa-east-1` state listed 10 network resources (VPC, subnets, Internet Gateway, routes, Security Group). An organization SCP denies the region to the Terraform user, so the administrator checked it from the AWS console: **no resources remain in `sa-east-1`**. The archived state files are kept only for history.
 - Related: #24 (EBS snapshots) was closed as not planned because snapshots have a storage cost; #23 was rescoped to encrypted off-site copies.
+
+---
+
+## 2026-12-03 — Automated PostgreSQL Backups with Encrypted Off-site Copies
+
+### Objective
+
+Close cloud-native-lab#23: the `vocabulary` and `keycloak` databases had only one manual dump, and every byte lived on the node's single disk.
+
+### Changes
+
+- New `base/postgresql-backup` and `overlays/aws/postgresql-backup`, kept separate from `base/postgresql` so they never touch the StatefulSet or its credentials: a 1 GiB local-path PVC, a ConfigMap with the backup script, and `CronJob/postgresql-backup` (daily 03:00 America/Cuiaba, `concurrencyPolicy: Forbid`, 7-day retention). The job runs as UID 999 with a read-only root filesystem and all capabilities dropped.
+- The first manual run failed with `password authentication failed for user "postgres_admin"`: the admin password in `postgresql-credentials` no longer matches the database, as with Keycloak's bootstrap password. Instead of touching production credentials, a dedicated **`backup_user`** role was created (`LOGIN`, `pg_read_all_data`, no superuser), with a generated password sent through standard input and stored as `Secret/postgresql-backup-credentials` from a git-ignored file.
+- Second run: `vocabulary` 19,549 bytes and `keycloak` 262,683 bytes, both verified with `pg_restore --list`.
+- `scripts/postgresql-backup-offsite.sh`: streams `pg_dump` from the pod into `gpg` (AES-256), verifies the checksum and that `pg_restore` (PostgreSQL 18 in a local container with no network) reads the archive, then pushes to the private backup repository. Verifying through `kubectl exec` with standard input dropped the connection on the larger dump, hence the local container.
+- `scripts/postgresql-restore-test.sh`: restores each database into a throwaway local container and compares the exact row count of every table with production.
+
+### Validation
+
+- Off-site backup `postgresql/20261203T230007Z` pushed.
+- Restore test: `vocabulary` 9 tables / 78 rows and `keycloak` 101 tables / 1,682 rows, identical to production. The temporary container was removed.
+
+### Notes
+
+- MinIO buckets hold about 3 MB (54 objects); they fit the same approach and are a follow-up.
+- Runbook: `docs/guides/postgresql/backup-restore.md`.
+- Found while working: the admin password in `postgresql-credentials` is stale. It is not used by any running workload, but rebuilding PostgreSQL from that Secret would set a different password than the one in use today.
