@@ -1831,3 +1831,29 @@ Remaining tags: `minio-community:7aac2a2`, `portfolio3d:0.1.0`, `vocabulary-api`
 ### Note
 
 The space gain is small because the deleted tags shared almost all layers with the kept ones. The value of this change is a registry where every tag can be traced to a Git commit, and a tested procedure for future cleanups.
+
+---
+
+## 2026-12-03 — v0.2 Kick-off: Secret Scanning and Shell Lint
+
+### Decisions for v0.2
+
+Recorded in cloud-native-lab#45 (ADR-0014 to follow): CI pushes images with a dedicated `ci-push` registry user from a protected `release` environment, only on release tags; images are signed with cosign keyless (GitHub OIDC). Nine issues were opened across cloud-native-lab, vocabulary-api, my-vocabulary and portfolio3d. All four repositories are public, so GitHub-hosted runners are free.
+
+### Changes (cloud-native-lab#42)
+
+- First workflow, `.github/workflows/security.yml`, on pull requests and pushes to `develop` and `main`:
+  - **gitleaks** v8.30.1 over the full history (`fetch-depth: 0`) with `--redact`, so a finding's value never reaches the public log.
+  - **shellcheck** v0.12.0 on every tracked `*.sh`.
+- Actions pinned by commit SHA, tool images by digest; `contents: read` only; `persist-credentials: false`; tools run with `--network none`.
+- `automation/github-actions/README.md` now lists the workflows and the rules they follow.
+
+### Findings
+
+- gitleaks: no leaks in 120 commits (76 without merges).
+- shellcheck: seven notes, all intentional. Each now has an inline `disable` with its reason: variables that must expand inside the pod (`SC2016`), the literal `$6$` hash prefix (`SC2016`), timestamp directory names (`SC2012`) and cleanup functions called by `trap` (`SC2329`).
+
+### Validation
+
+- actionlint passed on the workflow.
+- A throwaway local repository with a generated fake AWS key made gitleaks exit 1. The test ran outside this repository, so no fake credential entered the public history.

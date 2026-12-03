@@ -1,13 +1,26 @@
 # GitHub Actions
 
-This directory contains GitHub Actions workflows used to automate the project lifecycle.
+Workflows live in [`.github/workflows`](../../.github/workflows), where GitHub runs them. This page lists them and the rules they follow.
 
-Examples include:
+| Workflow | Checks | Issue |
+|---|---|---|
+| [`security.yml`](../../.github/workflows/security.yml) | gitleaks over the full Git history (redacted output); shellcheck on every tracked `*.sh` | #42 |
 
-- Terraform validation
-- Ansible linting
-- Kubernetes manifest validation
-- Documentation checks
-- Continuous Integration (CI)
+Planned in [v0.2 — CI](../../docs/roadmap.md): Kubernetes manifest validation (#43), Terraform checks (#44), branch protection (#46) and Renovate (#47).
 
-Workflows will be introduced as the project evolves.
+## Rules
+
+- Actions are pinned by commit SHA, and tool images by digest, with the version in a comment or tag.
+- `permissions: contents: read` by default; extra permissions only in the job that needs them.
+- `persist-credentials: false` on checkout.
+- No production credentials in this repository's workflows. Secret files needed to render manifests are replaced by placeholders in CI.
+- Tools run in containers with `--network none` whenever they do not need the network.
+
+## Running the checks locally
+
+```bash
+docker run --rm --network none -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1 git /repo --redact --no-banner
+docker run --rm --network none -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.12.0 $(git ls-files '*.sh')
+```
+
+A justified exception is written next to the code: `# shellcheck disable=SCxxxx # reason`.
