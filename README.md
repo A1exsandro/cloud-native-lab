@@ -3,7 +3,7 @@
 > A production-like Cloud Native platform on AWS, built with Infrastructure as Code and Kubernetes, running real applications, with every decision documented.
 
 ![Status](https://img.shields.io/badge/status-active-brightgreen)
-![Milestone](https://img.shields.io/badge/milestone-v0.1%20Foundation-blue)
+![Milestone](https://img.shields.io/badge/milestone-v0.2%20CI-blue)
 ![AWS](https://img.shields.io/badge/cloud-AWS-FF9900)
 ![Terraform](https://img.shields.io/badge/IaC-Terraform-623CE4)
 ![Ansible](https://img.shields.io/badge/config-Ansible-EE0000)
@@ -76,7 +76,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 | Kubernetes | K3s (single node), containerd, Kustomize | Argo CD GitOps (v0.3) |
 | Ingress and TLS | Traefik, cert-manager, Let's Encrypt, cluster-wide HTTPS redirect | |
 | Identity | Keycloak (OIDC, PKCE) | SSO for platform tools (v0.3) |
-| Data | PostgreSQL, MinIO (S3) | Automated backups (v0.1) |
+| Data | PostgreSQL, MinIO (S3), daily dumps and encrypted off-site backups with tested restores | |
 | Supply chain | Private image registry, non-root application images | Trivy, SBOM, cosign signatures (v0.2); Kyverno (v0.4) |
 | Secrets | Kubernetes Secrets from git-ignored files | Sealed Secrets (v0.3) |
 | Security | Least-privilege Security Group, IMDSv2 | Pod Security, NetworkPolicies (v0.4) |
@@ -109,8 +109,8 @@ Full log with dates and reasons: [docs/decisions.md](docs/decisions.md).
 | Milestone | Goal | Status |
 |---|---|---|
 | v0.0 Platform baseline | AWS + K3s + real applications | ✅ |
-| [v0.1 Foundation](https://github.com/A1exsandro/cloud-native-lab/milestone/1) | Backups, Terraform state safety, accurate docs | 🚧 |
-| [v0.2 CI](https://github.com/A1exsandro/cloud-native-lab/milestone/2) | Tests, scanning, signed images | ⏳ |
+| [v0.1 Foundation](https://github.com/A1exsandro/cloud-native-lab/milestone/1) | Backups, Terraform state safety, accurate docs | ✅ |
+| [v0.2 CI](https://github.com/A1exsandro/cloud-native-lab/milestone/2) | Tests, scanning, signed images | 🚧 |
 | [v0.3 GitOps](https://github.com/A1exsandro/cloud-native-lab/milestone/3) | Argo CD, deployments approved by pull request | ⏳ |
 | [v0.4 Security](https://github.com/A1exsandro/cloud-native-lab/milestone/4) | Pod Security, NetworkPolicies, Kyverno | ⏳ |
 | [v0.5 Observability](https://github.com/A1exsandro/cloud-native-lab/milestone/5) | Prometheus, Grafana, Loki, alerts | ⏳ |
