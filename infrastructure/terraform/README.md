@@ -1,15 +1,25 @@
 # Terraform
 
-This directory contains the Terraform code used to provision Oracle Cloud Infrastructure resources for the Cloud Native Lab.
+| Path | Status | Purpose |
+|---|---|---|
+| `environments/aws` | **Live** | The AWS `us-east-2` node, VPC and security group ([ADR-0012](../../docs/adr/0012-aws-single-node-k3s-platform.md)). State is local, with encrypted off-site backups ([ADR-0013](../../docs/adr/0013-local-terraform-state-encrypted-backup.md)). |
+| `bootstrap/compartment`, `environments/always-free`, `modules/` | Archived | Earlier Oracle Cloud work (ADRs 0002–0006), kept for history. Not applied. |
 
-## Structure
+## Checks
 
-- `bootstrap/` — tenancy-scoped bootstrap stacks
-- `environments/` — environment-specific stacks
-- `modules/` — reusable Terraform modules
+`scripts/validate-terraform.sh` runs locally and in CI (`.github/workflows/terraform.yml`) on a copy of the repository files, without cloud credentials and without touching local state:
 
-## Execution Flow
+- `terraform fmt -check` on this whole tree.
+- `terraform init -backend=false` and `terraform validate` on `environments/aws`.
+- tflint with the AWS ruleset ([`.tflint.hcl`](../../.tflint.hcl)) on `environments/aws`.
+- Trivy misconfiguration scan on `environments/aws`; HIGH and CRITICAL findings fail. Accepted exceptions, each with a statement, are in [`.trivyignore.yaml`](../../.trivyignore.yaml).
 
-1. Apply the bootstrap stack that creates the project compartment
-2. Export the resulting compartment OCID
-3. Apply the target environment stack
+Run it before `terraform plan`:
+
+```bash
+./scripts/validate-terraform.sh
+```
+
+## Working with the AWS stack
+
+See the runbooks in [`docs/guides/aws`](../../docs/guides/aws) and the state backup script `scripts/terraform-state-backup.sh`.
