@@ -1935,3 +1935,32 @@ The two accepted findings are in `.trivyignore.yaml`, each with a statement. tfl
 - All checks pass on the current code.
 - Negative tests with a temporary file (removed afterwards): a badly indented resource failed `terraform fmt`; once formatted, an SSH rule open to `0.0.0.0/0` failed Trivy with AWS-0107.
 - SARIF upload to GitHub code scanning was left out for now: the findings are in the job log, and the job fails on them.
+
+---
+
+## 2026-12-03 — ADR-0014: Image Supply Chain and the `ci-push` Registry User
+
+### Objective
+
+cloud-native-lab#45: record how CI publishes and signs images, and prepare the registry and GitHub for the application pipelines (vocabulary-api#23, my-vocabulary#2, portfolio3d#7).
+
+### Decision
+
+[ADR-0014](adr/0014-image-supply-chain.md): a dedicated htpasswd user `ci-push`, its password in a protected GitHub environment `release` (owner approval, `v*` tags only), Trivy scan, SBOM attestation and cosign keyless signing with GitHub OIDC. Alternatives rejected: reusing `registry-admin`, a manual GHCR copy step (kept as fallback), a token server, and a long-lived cosign key.
+
+### Registry
+
+- Before: one user, `registry-admin`, used by the workstation and by the cluster's pull Secrets. The htpasswd source file (git-ignored, mode `600`) matched `Secret/registry-auth` by sha256.
+- A random password was written to a mode `600` file; a bcrypt line for `ci-push` was generated in a network-less `httpd` container from standard input and appended. The `registry-admin` line was verified unchanged.
+- `Secret/registry-auth` was updated from the file and the registry restarted. The cluster and the source file match again.
+- Checks: `ci-push` → HTTP 200, wrong password → 401; a temporary pod pulled `vocabulary-api:0.0.4` with `registry-admin` (`imagePullPolicy: Always`).
+
+### GitHub
+
+- Environment `release` in vocabulary-api, my-vocabulary and portfolio3d: required reviewer (owner), deployment policy limited to `v*` tags, secrets `REGISTRY_USERNAME` and `REGISTRY_PASSWORD` (sent from the file through standard input).
+- Free: environments with required reviewers are available for public repositories.
+
+### Notes
+
+- Runbook for creation, verification, rotation and revocation: `docs/guides/registry/ci-push-user.md`.
+- Known risk (ADR-0014): htpasswd has no per-user authorization. Mitigated by the approval gate, tag-only trigger and, in v0.4, Kyverno signature verification.
