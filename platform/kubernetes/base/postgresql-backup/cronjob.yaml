@@ -1,6 +1,8 @@
 apiVersion: batch/v1
 kind: CronJob
 metadata:
+  annotations:
+    ignore-check.kube-linter.io/job-ttl-seconds-after-finished: "Keeps manual runs (kubectl create job --from) from piling up; scheduled runs follow the history limits"
   name: postgresql-backup
   namespace: database
   labels:
