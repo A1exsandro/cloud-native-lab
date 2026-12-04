@@ -1857,3 +1857,46 @@ Recorded in cloud-native-lab#45 (ADR-0014 to follow): CI pushes images with a de
 
 - actionlint passed on the workflow.
 - A throwaway local repository with a generated fake AWS key made gitleaks exit 1. The test ran outside this repository, so no fake credential entered the public history.
+
+---
+
+## 2026-12-03 — Kubernetes Manifest Validation in CI
+
+### Objective
+
+cloud-native-lab#43: every pull request proves that all manifests render and are valid before anything reaches the cluster.
+
+### Changes
+
+- `scripts/validate-kubernetes.sh`, used both locally and in CI:
+  1. Copies only Git-tracked files into a temporary directory, so real Secret source files on a workstation are never read.
+  2. Creates `placeholder` files for every path a `secretGenerator` expects.
+  3. Renders all 11 entry points (`overlays/aws/*`, `overlays/local/*`, `platform/*`) with kustomize v5.8.3.
+  4. Validates with **kubeconform** v0.8.0 in strict mode, with CRD schemas from the datreeio CRDs-catalog (ClusterIssuer, HelmChartConfig).
+  5. Lints with **kube-linter** v0.8.3, default checks.
+- `.github/workflows/kubernetes.yml` runs the script on every pull request and push to `develop` and `main`. It has no path filter on purpose: the job takes seconds, and a path-filtered workflow cannot be a required check in #46.
+- Tool images pinned by digest; only kubeconform has network access, to download schemas.
+
+### Findings and how they were handled
+
+| Finding | Objects | Handling |
+|---|---|---|
+| Probes use port 9000, not declared | Keycloak | **Fixed**: `management` container port 9000 declared |
+| Root filesystem not read-only | 7 workloads | Annotated exception, hardening tracked in #50 (v0.4) |
+| May run as root | Keycloak, MinIO, PostgreSQL, registry | Annotated exception, hardening tracked in #50 (v0.4) |
+| `ttlSecondsAfterFinished` with history limits | postgresql-backup CronJob | Annotated exception: the TTL cleans up manual runs created with `kubectl create job --from` |
+| No resource requests | cert-manager (upstream) | Vendored upstream manifest excluded from lint |
+
+Exceptions are `ignore-check.kube-linter.io/<check>` annotations with a reason, on each object, so a new workload is always checked in full. `addAllBuiltIn` was tried first and rejected: checks such as three replicas or node affinity do not fit a single-node lab.
+
+kubeconform skips `CustomResourceDefinition` objects (no schema is published; the only ones are cert-manager's vendored CRDs).
+
+### Limitation
+
+kubeconform publishes schemas up to Kubernetes 1.34, while the cluster runs 1.36. A field added after 1.34 would be reported as unknown; the version is a single variable in the script.
+
+### Validation
+
+- Current manifests: 100 resources, 94 valid and 6 CRDs skipped; no lint errors.
+- Negative test: an invalid `replicas: "one"` made the script exit 1; the file was restored.
+- Server-side diff of the eight AWS workloads against the cluster: only the new annotations and Keycloak's port.
