@@ -1,6 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    ignore-check.kube-linter.io/no-read-only-root-fs: "Hardening planned in #50 (v0.4 - Security)"
+    ignore-check.kube-linter.io/run-as-non-root: "Hardening planned in #50 (v0.4 - Security)"
   name: keycloak
   namespace: identity
   labels:
@@ -55,6 +58,9 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+              protocol: TCP
+            - name: management
+              containerPort: 9000
               protocol: TCP
           startupProbe:
             httpGet:
