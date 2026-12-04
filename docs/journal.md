@@ -1900,3 +1900,38 @@ kubeconform publishes schemas up to Kubernetes 1.34, while the cluster runs 1.36
 - Current manifests: 100 resources, 94 valid and 6 CRDs skipped; no lint errors.
 - Negative test: an invalid `replicas: "one"` made the script exit 1; the file was restored.
 - Server-side diff of the eight AWS workloads against the cluster: only the new annotations and Keycloak's port.
+
+---
+
+## 2026-12-03 — Terraform Checks in CI
+
+### Objective
+
+cloud-native-lab#44: Terraform changes are formatted, valid and scanned before review, without cloud credentials and without touching the state.
+
+### Changes
+
+- `scripts/validate-terraform.sh`, used locally and in `.github/workflows/terraform.yml`. It works on a copy of the files Git tracks or would track, so the local `terraform.tfstate`, `terraform.tfvars` and `.terraform` directory are never read or changed:
+  1. `terraform fmt -check -recursive` on the whole `infrastructure/terraform` tree.
+  2. `terraform init -backend=false` and `terraform validate` on `environments/aws`.
+  3. **tflint** v0.66.0 with the `terraform` recommended preset and the AWS ruleset v0.50.0 (`.tflint.hcl`).
+  4. **Trivy** v0.77.0 misconfiguration scan on `environments/aws`; HIGH and CRITICAL fail.
+- Tool images pinned by digest. The workflow passes the read-only `GITHUB_TOKEN` only so tflint can download its plugin without rate limits.
+- Decision on the Oracle Cloud stacks (`bootstrap/compartment`, `environments/always-free`, `modules/`): marked **archived** in `infrastructure/terraform/README.md`, which still described OCI as the target. They get the formatting check only; validating or scanning code that is never applied would add noise.
+- `validate-kubernetes.sh` now also copies new files that are not git-ignored, so a new manifest can be checked before its first commit. Ignored files (state, tfvars, Secret sources) are still never copied.
+
+### Findings
+
+| Finding | Severity | Handling |
+|---|---|---|
+| AWS-0164: public subnet assigns public IPs | HIGH | Accepted: single public node by design; a private subnet needs a paid NAT Gateway |
+| AWS-0104: unrestricted egress | CRITICAL | Accepted: the node must reach registries, Let's Encrypt and updates; in-cluster egress control comes with NetworkPolicies in v0.4 |
+| AWS-0178: no VPC Flow Logs | MEDIUM | Not blocking; Flow Logs to CloudWatch would add cost |
+
+The two accepted findings are in `.trivyignore.yaml`, each with a statement. tflint and `terraform validate` reported nothing.
+
+### Validation
+
+- All checks pass on the current code.
+- Negative tests with a temporary file (removed afterwards): a badly indented resource failed `terraform fmt`; once formatted, an SSH rule open to `0.0.0.0/0` failed Trivy with AWS-0107.
+- SARIF upload to GitHub code scanning was left out for now: the findings are in the job log, and the job fails on them.
