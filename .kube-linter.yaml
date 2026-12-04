@@ -1,0 +1,6 @@
+# kube-linter configuration (cloud-native-lab#43).
+# Default checks only. Exceptions live next to the object as
+# `ignore-check.kube-linter.io/<check>: "<reason>"` annotations, so new
+# workloads are always checked.
+checks:
+  doNotAutoAddDefaults: false

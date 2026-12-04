@@ -1,6 +1,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    ignore-check.kube-linter.io/no-read-only-root-fs: "Hardening planned in #50 (v0.4 - Security)"
   name: portfolio3d
   namespace: portfolio3d
   labels:

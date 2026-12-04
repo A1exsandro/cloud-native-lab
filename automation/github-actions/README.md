@@ -5,8 +5,9 @@ Workflows live in [`.github/workflows`](../../.github/workflows), where GitHub r
 | Workflow | Checks | Issue |
 |---|---|---|
 | [`security.yml`](../../.github/workflows/security.yml) | gitleaks over the full Git history (redacted output); shellcheck on every tracked `*.sh` | #42 |
+| [`kubernetes.yml`](../../.github/workflows/kubernetes.yml) | Renders every overlay with placeholder Secret files ([`scripts/validate-kubernetes.sh`](../../scripts/validate-kubernetes.sh)), validates with kubeconform (strict, CRD schemas) and lints with kube-linter | #43 |
 
-Planned in [v0.2 — CI](../../docs/roadmap.md): Kubernetes manifest validation (#43), Terraform checks (#44), branch protection (#46) and Renovate (#47).
+Planned in [v0.2 — CI](../../docs/roadmap.md): Terraform checks (#44), branch protection (#46) and Renovate (#47).
 
 ## Rules
 
@@ -23,4 +24,11 @@ docker run --rm --network none -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1 g
 docker run --rm --network none -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.12.0 $(git ls-files '*.sh')
 ```
 
-A justified exception is written next to the code: `# shellcheck disable=SCxxxx # reason`.
+```bash
+./scripts/validate-kubernetes.sh        # same check as kubernetes.yml; run it before kubectl-aws apply
+```
+
+Exceptions are written next to the code, with a reason:
+
+- shellcheck: `# shellcheck disable=SCxxxx # reason`
+- kube-linter: annotation `ignore-check.kube-linter.io/<check>: "<reason>"` on the object. Only default checks run ([`.kube-linter.yaml`](../../.kube-linter.yaml)), and new workloads are always checked.

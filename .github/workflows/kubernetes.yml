@@ -1,0 +1,30 @@
+# Kubernetes manifest validation (cloud-native-lab#43).
+# Runs the same script used locally: render every overlay with placeholder
+# Secret files, validate with kubeconform and lint with kube-linter.
+name: kubernetes
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: validate manifests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Render, validate and lint
+        run: ./scripts/validate-kubernetes.sh
