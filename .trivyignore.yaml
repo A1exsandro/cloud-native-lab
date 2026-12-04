@@ -1,0 +1,18 @@
+# Trivy exceptions (cloud-native-lab#44). Each entry needs a statement.
+# Paths are relative to the scanned stack (infrastructure/terraform/environments/aws).
+misconfigurations:
+  - id: AWS-0164
+    paths:
+      - "network.tf"
+    statement: >-
+      Single public node by design (ADR-0012): it serves HTTPS directly. A
+      private subnet would need a NAT Gateway, which breaks the zero extra
+      AWS cost rule. Inbound access is limited by the security group.
+  - id: AWS-0104
+    paths:
+      - "security-groups.tf"
+    statement: >-
+      The node needs outbound HTTPS/DNS/NTP to pull images, renew Let's
+      Encrypt certificates and install updates. Egress filtering by
+      destination is not possible with security groups alone; in-cluster
+      egress control is planned with NetworkPolicies in v0.4.

@@ -6,8 +6,9 @@ Workflows live in [`.github/workflows`](../../.github/workflows), where GitHub r
 |---|---|---|
 | [`security.yml`](../../.github/workflows/security.yml) | gitleaks over the full Git history (redacted output); shellcheck on every tracked `*.sh` | #42 |
 | [`kubernetes.yml`](../../.github/workflows/kubernetes.yml) | Renders every overlay with placeholder Secret files ([`scripts/validate-kubernetes.sh`](../../scripts/validate-kubernetes.sh)), validates with kubeconform (strict, CRD schemas) and lints with kube-linter | #43 |
+| [`terraform.yml`](../../.github/workflows/terraform.yml) | `terraform fmt` on the whole tree; `validate`, tflint (AWS ruleset) and Trivy (HIGH/CRITICAL) on `environments/aws`, without credentials or state ([`scripts/validate-terraform.sh`](../../scripts/validate-terraform.sh)) | #44 |
 
-Planned in [v0.2 — CI](../../docs/roadmap.md): Terraform checks (#44), branch protection (#46) and Renovate (#47).
+Planned in [v0.2 — CI](../../docs/roadmap.md): branch protection (#46) and Renovate (#47).
 
 ## Rules
 
@@ -26,9 +27,11 @@ docker run --rm --network none -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.
 
 ```bash
 ./scripts/validate-kubernetes.sh        # same check as kubernetes.yml; run it before kubectl-aws apply
+./scripts/validate-terraform.sh         # same check as terraform.yml; run it before terraform plan
 ```
 
 Exceptions are written next to the code, with a reason:
 
 - shellcheck: `# shellcheck disable=SCxxxx # reason`
+- Trivy (Terraform): entry in [`.trivyignore.yaml`](../../.trivyignore.yaml) with a `statement`
 - kube-linter: annotation `ignore-check.kube-linter.io/<check>: "<reason>"` on the object. Only default checks run ([`.kube-linter.yaml`](../../.kube-linter.yaml)), and new workloads are always checked.
