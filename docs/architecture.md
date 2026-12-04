@@ -151,7 +151,7 @@ cert-manager HTTP-01 challenges keep working: Let's Encrypt follows the redirect
 | `database` | PostgreSQL 18 (StatefulSet) | — (internal only) |
 | `identity` | Keycloak 26 | `keycloak.nst.art.br` |
 | `storage` | MinIO Community (StatefulSet) | `s3.nst.art.br` |
-| `registry` | CNCF Distribution registry 3, with authentication ([cleanup runbook](guides/registry/cleanup.md)) | `registry.nst.art.br` |
+| `registry` | CNCF Distribution registry 3, with authentication: `registry-admin` for the cluster, `ci-push` for CI ([cleanup](guides/registry/cleanup.md), [CI user](guides/registry/ci-push-user.md)) | `registry.nst.art.br` |
 | `vocabulary` | `vocabulary-app` (React + Nginx), `vocabulary-api` (FastAPI) | `vocabulary.nst.art.br`, `api.vocabulary.nst.art.br` |
 | `portfolio3d` | `portfolio3d` (React + Nginx) | `nst.art.br` |
 
