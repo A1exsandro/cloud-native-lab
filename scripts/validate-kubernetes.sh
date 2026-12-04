@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validate every Kubernetes entry point in platform/kubernetes (cloud-native-lab#43).
 #
-# 1. Copies only the files tracked by Git into a temporary directory, so real
+# 1. Copies only files Git tracks or would track (never ignored ones), so real
 #    Secret source files on this machine are never read.
 # 2. Creates placeholder files for the git-ignored files that secretGenerator
 #    entries expect (value: "placeholder").
@@ -33,7 +33,7 @@ fi
 mkdir -p "$work/rendered"
 
 # 1. Tracked files only.
-git ls-files -z platform/kubernetes | tar --null -T - -cf - | tar -C "$work" -xf -
+git ls-files -z --cached --others --exclude-standard platform/kubernetes | tar --null -T - -cf - | tar -C "$work" -xf -
 
 # 2. Placeholders for files that secretGenerator entries reference.
 python3 - "$work/platform/kubernetes" <<'EOF'

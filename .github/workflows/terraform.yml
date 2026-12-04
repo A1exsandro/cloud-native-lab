@@ -1,0 +1,31 @@
+# Terraform checks (cloud-native-lab#44): fmt, validate, tflint and Trivy.
+# No cloud credentials and no state: validate runs with -backend=false.
+name: terraform
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: validate terraform
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: fmt, validate, tflint and Trivy
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # read-only; avoids rate limits when tflint downloads its plugin
+        run: ./scripts/validate-terraform.sh
