@@ -1978,3 +1978,36 @@ cloud-native-lab#57: `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` were empty, and 
 - `CONTRIBUTING.md` now describes the real workflow (issue first, `feature/*` → `develop` → `main`, Conventional Commits, ADRs, journal, no secrets) and links to `docs/conventions.md`.
 - `CODE_OF_CONDUCT.md` was removed: an empty file in a personal project added nothing.
 - GitHub metadata was updated on the same day: the repository description now says AWS and K3s instead of the old Oracle Cloud and RKE2, and topics were added.
+
+---
+
+## 2026-12-04 — First Signed Release: vocabulary-api 0.0.6
+
+- vocabulary-api#23 added the CI and release workflows defined in [ADR-0014](adr/0014-image-supply-chain.md).
+- Tag `v0.0.6` (commit `9dca42f`), approved in the `release` environment, produced `vocabulary-api@sha256:daf5ce53…`: scanned by Trivy, pushed as `ci-push`, signed with cosign keyless and carrying an SPDX SBOM attestation.
+- Verified from the workstation: signature and attestation valid for the workflow identity; a different identity was rejected.
+- **Not deployed.** Production stays on 0.0.5 until the database schema is checked against the grammar features included in 0.0.6.
+
+---
+
+## 2026-12-14 — portfolio3d 0.1.1: Blank Page without WebGL
+
+### Problem
+
+https://nst.art.br rendered an empty page in a browser without WebGL. The server was healthy (HTTP 200). The browser had disabled WebGL after repeated GPU process crashes, each three.js canvas threw, and without an error boundary React unmounted the whole page (portfolio3d#8).
+
+### Change
+
+- portfolio3d 0.1.1 (commit `d05bb2b`): an error boundary around each canvas; technology icons fall back to images.
+- Image built by hand, because the portfolio3d release pipeline (portfolio3d#7) does not exist yet: `portfolio3d:0.1.1`, `sha256:80b39f8d…`, unsigned.
+- Before applying, `kubectl-aws diff -k` showed only the image tag change.
+
+### Validation
+
+- Reproduced against production with Chromium and `--use-gl=disabled`: empty page on 0.1.0, full content on 0.1.1.
+- With WebGL enabled, the 3D scene renders as before.
+- Rollback: set the tag back to `0.1.0` and apply.
+
+### Note
+
+`kubectl-aws` timed out at first because the administrator IP had changed; it worked again after the [IP update runbook](guides/aws/admin-ip-update.md).
