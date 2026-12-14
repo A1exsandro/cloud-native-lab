@@ -12,6 +12,31 @@ Cloud Native Lab is a personal project that runs applications people use. Sugges
 
 Full details: [docs/conventions.md](docs/conventions.md).
 
+## Branch and Tag Rules
+
+GitHub rulesets enforce this workflow in the four repositories of the platform. They have no bypass, so they also apply to the owner.
+
+| Rule | `main` | `develop` | Tags `v*` |
+|---|---|---|---|
+| Required CI checks | Yes | Yes | - |
+| Pull request required (merge commit only) | Yes | No | - |
+| Force-push blocked | Yes | Yes | - |
+| Deletion blocked | Yes | Yes | Yes |
+| Moving the tag blocked | - | - | Yes |
+
+| Repository | Required checks |
+|---|---|
+| cloud-native-lab | `gitleaks`, `shellcheck`, `validate manifests`, `validate terraform` |
+| vocabulary-api | `lint`, `test`, `image build and scan` |
+| my-vocabulary | `lint`, `image build, smoke test and scan` |
+| portfolio3d | `image build, smoke test and scan` |
+
+- No reviewer is required, because the project has a single maintainer.
+- `develop` does not require a pull request so it can be fast-forwarded to `main` after a release. A direct push is only accepted for commits that already passed CI, so wait for the checks on `main` to finish first.
+- Only results from GitHub Actions count as required checks.
+- **Renaming a CI job** changes its check name. Update the ruleset at the same time, or every merge stays blocked waiting for the old name.
+- In an emergency, the owner can disable a ruleset in Settings → Rules → Rulesets. Enable it again afterwards and record it in the [journal](docs/journal.md).
+
 ## Documentation
 
 - **Decisions** with lasting impact are recorded as an ADR in [docs/adr/](docs/adr/), using [the template](docs/adr/template.md), and listed in [docs/decisions.md](docs/decisions.md).

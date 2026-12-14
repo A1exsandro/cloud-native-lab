@@ -24,6 +24,7 @@ Rules:
 - All development starts from `develop`
 - Every feature is implemented in its own branch
 - Changes are integrated through Pull Requests
+- Rulesets enforce the CI checks: see [Branch and Tag Rules](../CONTRIBUTING.md#branch-and-tag-rules)
 
 ---
 
