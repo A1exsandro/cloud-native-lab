@@ -1964,3 +1964,17 @@ cloud-native-lab#45: record how CI publishes and signs images, and prepare the r
 
 - Runbook for creation, verification, rotation and revocation: `docs/guides/registry/ci-push-user.md`.
 - Known risk (ADR-0014): htpasswd has no per-user authorization. Mitigated by the approval gate, tag-only trigger and, in v0.4, Kyverno signature verification.
+
+---
+
+## 2026-12-14 — Contributing Guide
+
+### Objective
+
+cloud-native-lab#57: `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` were empty, and the README linked to the blank `CONTRIBUTING.md`.
+
+### Changes
+
+- `CONTRIBUTING.md` now describes the real workflow (issue first, `feature/*` → `develop` → `main`, Conventional Commits, ADRs, journal, no secrets) and links to `docs/conventions.md`.
+- `CODE_OF_CONDUCT.md` was removed: an empty file in a personal project added nothing.
+- GitHub metadata was updated on the same day: the repository description now says AWS and K3s instead of the old Oracle Cloud and RKE2, and topics were added.
