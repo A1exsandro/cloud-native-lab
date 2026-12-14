@@ -2031,3 +2031,21 @@ https://nst.art.br rendered an empty page in a browser without WebGL. The server
 ### Note
 
 A Vercel integration connected to the portfolio3d repository reports a failed deployment on every commit, including commits from before this change. It is not part of this platform.
+
+---
+
+## 2026-12-14 — vocabulary-app 0.0.6: Signed Frontend in Production
+
+### Changes
+
+- my-vocabulary#2 added the CI and release workflows from [ADR-0014](adr/0014-image-supply-chain.md). All three deployable applications now have a signed release pipeline.
+- The public `VITE_*` settings moved from an untracked `.env.production` to build arguments in the Dockerfile. A build in CI would otherwise have succeeded and produced an app that fails in the browser. The smoke test now checks that the API and Keycloak URLs are in the bundle.
+- Tag `v0.0.6` (commit `3a3fbf2`), approved in the `release` environment, produced `vocabulary-app@sha256:a9fdb20c…`, scanned, signed with cosign keyless and carrying an SPDX SBOM attestation.
+- Deployed by applying only the `vocabulary-app` Deployment. The API stays on 0.0.5.
+
+### Validation
+
+- The built site files are byte-identical to 0.0.5, so users see no change.
+- Signature and SBOM attestation valid for the workflow identity; a different identity was rejected.
+- The running pod uses the signed digest. The app opens and redirects to the Keycloak login page. Signing in was not tested.
+- Rollback: set the tag back to `0.0.5` and apply the Deployment.
