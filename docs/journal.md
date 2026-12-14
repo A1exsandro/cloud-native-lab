@@ -2049,3 +2049,19 @@ A Vercel integration connected to the portfolio3d repository reports a failed de
 - Signature and SBOM attestation valid for the workflow identity; a different identity was rejected.
 - The running pod uses the signed digest. The app opens and redirects to the Keycloak login page. Signing in was not tested.
 - Rollback: set the tag back to `0.0.5` and apply the Deployment.
+
+---
+
+## 2026-12-14 — Required CI Checks and Protected Branches
+
+### Changes
+
+- Rulesets `main`, `develop` and `release tags` created in cloud-native-lab, vocabulary-api, my-vocabulary and portfolio3d (#46), without bypass. The rules and required checks are listed in [CONTRIBUTING.md](../CONTRIBUTING.md#branch-and-tag-rules).
+- Difference from the issue: `develop` requires the checks but not a pull request, so it can still be fast-forwarded to `main` after a release.
+- my-vocabulary: the default GitHub Actions token changed from write to read-only and can no longer approve pull requests, as in the other repositories.
+
+### Validation
+
+- A direct push of an empty commit without CI to `develop` in cloud-native-lab was rejected (`GH013`, 4 of 4 required status checks expected).
+- The effective rules of `main` and `develop` were read back from the GitHub API in the four repositories.
+- Not tested live: moving or deleting a release tag, and rejected pushes in the other three repositories.
