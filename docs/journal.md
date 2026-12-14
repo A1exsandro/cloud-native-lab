@@ -2011,3 +2011,23 @@ https://nst.art.br rendered an empty page in a browser without WebGL. The server
 ### Note
 
 `kubectl-aws` timed out at first because the administrator IP had changed; it worked again after the [IP update runbook](guides/aws/admin-ip-update.md).
+
+---
+
+## 2026-12-14 — portfolio3d 0.1.2: First Signed Image in Production
+
+### Changes
+
+- portfolio3d#7 added the CI and release workflows from [ADR-0014](adr/0014-image-supply-chain.md), following vocabulary-api, plus a smoke test that opens the site in headless Chrome without WebGL. It fails on 0.1.0, which had the blank page bug, and passes on 0.1.1.
+- Tag `v0.1.2` (commit `b1f8266`), approved in the `release` environment, produced `portfolio3d@sha256:e1530e57…`, scanned, signed with cosign keyless and carrying an SPDX SBOM attestation.
+- Deployed to the cluster. The site content is the same as 0.1.1. This is the first signed image running in production.
+
+### Validation
+
+- Signature and SBOM attestation valid for the workflow identity; a different identity was rejected.
+- `kubectl-aws diff -k` showed only the image tag change; the running pod uses the signed digest.
+- https://nst.art.br returns HTTP 200 and renders its content without WebGL.
+
+### Note
+
+A Vercel integration connected to the portfolio3d repository reports a failed deployment on every commit, including commits from before this change. It is not part of this platform.
