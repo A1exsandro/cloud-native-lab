@@ -2065,3 +2065,22 @@ A Vercel integration connected to the portfolio3d repository reports a failed de
 - A direct push of an empty commit without CI to `develop` in cloud-native-lab was rejected (`GH013`, 4 of 4 required status checks expected).
 - The effective rules of `main` and `develop` were read back from the GitHub API in the four repositories.
 - Not tested live: moving or deleting a release tag, and rejected pushes in the other three repositories.
+
+---
+
+## 2026-12-17 — vocabulary-api 0.0.7: Signed API in Production
+
+### Changes
+
+- vocabulary-api#22 enabled `pool_pre_ping` on the database engine. The API now replaces dead pooled connections after a PostgreSQL restart, instead of failing with a 500 until restarted by hand, as seen on 2026-12-03 (#26).
+- Tag `v0.0.7` (commit `4e71f8c`), approved in the `release` environment, produced `vocabulary-api@sha256:a4c5af71…`, scanned, signed with cosign keyless and carrying an SPDX SBOM attestation. It is the first signed API image in production; 0.0.6 was signed but never deployed.
+- 0.0.7 also brings the grammar forms of 0.0.6 (vocabulary-api#15, #16). No manual SQL: on startup `create_all` added `word_forms` and `word_grammar_status`, and the seed added the `numerais` grammar class.
+- A manual `postgresql-backup` job ran before the deploy. The Deployment was applied with the `vocabulary` overlay; the diff against the cluster was only the image tag.
+
+### Validation
+
+- Before the fix, a local test reproduced the failure (`InterfaceError` on the first query after a PostgreSQL restart); with `pool_pre_ping` the query succeeds.
+- Signature and SBOM attestation valid for the workflow identity. Verifying needs cosign v3: CI signs with v3.1.5, and cosign v2 reports "no signatures found".
+- The running pod uses the signed digest, with no restarts. `/docs` returns 200, protected endpoints return 401 without a token, the two new tables exist and the word count is unchanged.
+- Signed in on the web app, listed the words and created a new one.
+- Rollback: set the tag back to `0.0.5` and apply the Deployment. The new tables and the `numerais` class can stay; 0.0.5 does not use them.
