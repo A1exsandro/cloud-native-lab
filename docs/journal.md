@@ -2084,3 +2084,22 @@ A Vercel integration connected to the portfolio3d repository reports a failed de
 - The running pod uses the signed digest, with no restarts. `/docs` returns 200, protected endpoints return 401 without a token, the two new tables exist and the word count is unchanged.
 - Signed in on the web app, listed the words and created a new one.
 - Rollback: set the tag back to `0.0.5` and apply the Deployment. The new tables and the `numerais` class can stay; 0.0.5 does not use them.
+
+---
+
+## 2026-12-17 — vocabulary-api 0.0.8: Spanish as a Second Study Language
+
+### Changes
+
+- vocabulary-api#8 added nullable `spanish` and `spanish_audio_key` columns to `words`, `phrases` and `texts`. `spanish` has the same name as in vocabulary-mobile (migration 2); `spanish_audio_key` exists only in the API.
+- The columns are added on startup by `run_migrations()` with `ADD COLUMN IF NOT EXISTS`, the pattern already used for `words.owner_user_id`, so the deploy needed no manual SQL.
+- Spanish audio uses a Spain voice (gTTS `es`/`es`) and is generated only when there is Spanish text.
+- On edit, leaving `spanish` out keeps the stored value, so the current web, which does not send it yet, cannot erase it. The flags on the web cards come with my-vocabulary#1.
+- Tag `v0.0.8` (commit `b919639`), approved in the `release` environment, produced `vocabulary-api@sha256:9f019034…`, scanned, signed and carrying an SPDX SBOM attestation. A manual `postgresql-backup` job ran before the deploy.
+
+### Validation
+
+- Signature valid for the workflow identity (cosign v3).
+- The running pod uses the signed digest, with no restarts. The six columns exist, the OpenAPI schemas expose `spanish`, and the row counts are unchanged (12 words, 36 phrases, 3 texts).
+- On the web app, the word "eyes" was edited to "eye" and saved, so an edit without `spanish` still works.
+- Rollback: set the tag back to `0.0.7` and apply the Deployment. The new columns can stay; 0.0.7 ignores them.
