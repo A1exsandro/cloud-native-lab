@@ -2140,3 +2140,24 @@ A Vercel integration connected to the portfolio3d repository reports a failed de
 - Signature valid (cosign v3). The running pod uses the signed digest, with no restarts; the OpenAPI schema exposes `portuguese` and `phrases` on word create and update.
 - A word created on the web app with the app AI was saved with its Spanish and three Spanish sentences. Text generation with Spanish was not checked in production.
 - Rollback: set the tag back to `0.0.8` and apply the Deployment.
+
+---
+
+## 2026-12-17 — vocabulary-app 0.0.8: Create with the App AI or the User's Own AI
+
+### Changes
+
+- my-vocabulary#5 added a selector to the New word modal: App AI (OpenRouter on the server, as before), Your AI (the user's own ChatGPT, copy and paste, as vocabulary-mobile does) and Manual. Your AI and Manual fill the same review form with English, Portuguese, Spanish and phrases, saved as sent through vocabulary-api 0.0.9, so OpenRouter is not called.
+- With Your AI, the word can be typed in English, Spanish or Portuguese; its language is chosen with a flag or left to the AI. The answer brings the dictionary form in the three languages and 0, 1, 3, 5 or 10 phrases.
+- Texts got a "Create with your AI" option whose answer fills the manual form in the three languages.
+- The requests and the answer parsing were ported from vocabulary-mobile, so both apps ask the AI the same way. The app never connects to the AI and needs no key.
+- Words created with Your AI or Manual have no grammar class: the web has no class picker on create.
+- Version set to 0.0.8 in my-vocabulary#10. Tag `v0.0.8` (commit `e16cce7`), approved in the `release` environment, produced `vocabulary-app@sha256:005be563…`, scanned, signed and carrying an SPDX SBOM attestation. Only the frontend changed, so no database backup was needed.
+
+### Validation
+
+- Before the release, the flows were tested on the local dev server with the Vite proxy against the production API.
+- Text generation with Spanish through OpenRouter (vocabulary-api 0.0.9) was confirmed in production by the user after that deploy: the text was saved with its Spanish and Spanish audio.
+- Signature valid for the workflow identity (cosign v3). The running pod uses the signed digest, with no restarts, and the served bundle contains the own-AI requests and the production API and Keycloak URLs.
+- Tested on https://vocabulary.nst.art.br after the deploy.
+- Rollback: set the tag back to `0.0.7` and apply the Deployment.
