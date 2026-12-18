@@ -2103,3 +2103,22 @@ A Vercel integration connected to the portfolio3d repository reports a failed de
 - The running pod uses the signed digest, with no restarts. The six columns exist, the OpenAPI schemas expose `spanish`, and the row counts are unchanged (12 words, 36 phrases, 3 texts).
 - On the web app, the word "eyes" was edited to "eye" and saved, so an edit without `spanish` still works.
 - Rollback: set the tag back to `0.0.7` and apply the Deployment. The new columns can stay; 0.0.7 ignores them.
+
+---
+
+## 2026-12-17 — vocabulary-app 0.0.7: Language Flags with Spanish
+
+### Changes
+
+- my-vocabulary#1 replaced the eye icon on word and text cards with the language flags of vocabulary-mobile (US, Spain, Brazil). A flag switches the text the card shows; flags without text are disabled. The listen buttons play the shown language: the API audio for English and Spanish (vocabulary-api 0.0.8), and the browser voice for Portuguese when the browser has one.
+- The flags are inline SVG, because Windows browsers show letters instead of flag emojis.
+- Words and texts got an optional Spanish field; words are now edited in a modal instead of a browser prompt.
+- The release workflow requires the tag to match `package.json`, so the version was set to 0.0.7 in a separate PR (my-vocabulary#7) before tagging.
+- Tag `v0.0.7` (commit `f89617e`), approved in the `release` environment, produced `vocabulary-app@sha256:7323f003…`, scanned, signed and carrying an SPDX SBOM attestation. Only the frontend changed, so no database backup was needed.
+
+### Validation
+
+- Before the release, the cards were tested on a local dev server against the production API. The production API allows CORS only from its domain, so the local server forwarded `/api` through a temporary Vite proxy on port 8081, which Keycloak already accepts as a redirect URI. Nothing in the cluster was changed for the test.
+- Signature valid for the workflow identity (cosign v3). The running pod uses the signed digest, with no restarts, and the served bundle contains the new cards and the production API and Keycloak URLs.
+- Tested on https://vocabulary.nst.art.br after the deploy.
+- Rollback: set the tag back to `0.0.6` and apply the Deployment.
