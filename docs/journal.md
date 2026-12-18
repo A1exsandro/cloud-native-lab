@@ -2122,3 +2122,21 @@ A Vercel integration connected to the portfolio3d repository reports a failed de
 - Signature valid for the workflow identity (cosign v3). The running pod uses the signed digest, with no restarts, and the served bundle contains the new cards and the production API and Keycloak URLs.
 - Tested on https://vocabulary.nst.art.br after the deploy.
 - Rollback: set the tag back to `0.0.6` and apply the Deployment.
+
+---
+
+## 2026-12-17 — vocabulary-api 0.0.9: The User's Own AI and Spanish from OpenRouter
+
+### Changes
+
+- Decision: keep OpenRouter as the server AI, since it works on the free tier, and add the user's own AI (ChatGPT or another, copy and paste, as vocabulary-mobile does) as a second option. vocabulary-api#29 was rewritten from "remove OpenRouter" to "add next to it", which also made the change non-breaking.
+- `POST` and `PUT /api/vocabulary/word` accept optional `portuguese` and `phrases`. With them, the word is saved as sent and OpenRouter is not called; without them, nothing changes. Create and update now share one content resolver.
+- The OpenRouter word and text prompts also ask for Spanish (Spain), saved with Spanish audio. A Spanish sent by the client wins; an answer without Spanish is still saved.
+- Tag `v0.0.9` (commit `d048ca7`), approved in the `release` environment, produced `vocabulary-api@sha256:5ed25a83…`, signed and carrying an SPDX SBOM attestation. No database change; a manual `postgresql-backup` job ran before the deploy.
+
+### Validation
+
+- Before the release: unit tests, an end-to-end run on a throwaway PostgreSQL, and a real OpenRouter call with the free model, which returned the Spanish word, sentences and text.
+- Signature valid (cosign v3). The running pod uses the signed digest, with no restarts; the OpenAPI schema exposes `portuguese` and `phrases` on word create and update.
+- A word created on the web app with the app AI was saved with its Spanish and three Spanish sentences. Text generation with Spanish was not checked in production.
+- Rollback: set the tag back to `0.0.8` and apply the Deployment.
