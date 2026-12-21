@@ -2179,3 +2179,12 @@ A Vercel integration connected to the portfolio3d repository reports a failed de
 - Signature and SBOM attestation valid for the workflow identity; a different identity was rejected.
 - `kubectl-aws diff -k` showed only new objects, all in the `lab-guide` namespace. The pod runs the signed digest, ready, with no restarts.
 - https://lab.nst.art.br: pages 200, unknown path 404, HTTP redirected to HTTPS, Let's Encrypt certificate, security headers, diagram in the HTML. The pod uses about 2m CPU and 2Mi memory.
+
+---
+
+## 2026-12-21 — lab-guide 0.1.1: Diagram Fit
+
+- After the 0.1.0 deploy, the live site showed the architecture diagram cut on `/start/architecture/`: the SVG had a 760px minimum width and the page column is about 660px. Local screenshots had only covered the wider home page.
+- lab-guide 0.1.1 (A1exsandro/cloud-native-lab-guide#17, commit `b5af0c5`), approved by the owner, produced `lab-guide@sha256:fb6fac72…`, signed and with an SBOM attestation; signature verified and a different identity rejected.
+- `kubectl-aws diff -k` showed only the image tag change. The pod runs the signed digest, ready, no restarts.
+- Verified on https://lab.nst.art.br in headless Chromium: at 1300px the diagram fits on both pages; at 390px it scrolls as intended. The guide's smoke test now also checks the architecture page.
