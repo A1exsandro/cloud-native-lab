@@ -100,6 +100,7 @@ Every significant choice is an [Architecture Decision Record](docs/adr/). ADRs a
 | [0012](docs/adr/0012-aws-single-node-k3s-platform.md) | AWS single-node K3s as the running platform | Accepted |
 | [0013](docs/adr/0013-local-terraform-state-encrypted-backup.md) | Local Terraform state with encrypted off-site backup (zero cost) | Accepted |
 | [0014](docs/adr/0014-image-supply-chain.md) | Image supply chain: `ci-push` user, Trivy, SBOM, cosign keyless | Accepted |
+| [0015](docs/adr/0015-tutorial-site.md) | Tutorial site: static Astro + Starlight at `lab.nst.art.br` | Accepted |
 
 Full log with dates and reasons: [docs/decisions.md](docs/decisions.md).
 
