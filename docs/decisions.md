@@ -24,6 +24,7 @@ Each decision is detailed in an Architecture Decision Record (ADR) under [`adr/`
 | [0012](adr/0012-aws-single-node-k3s-platform.md) | 2026-11-30 | AWS `us-east-2` single-node K3s is the running platform | OCI capacity unavailable, then no capacity in `sa-east-1`; align docs with reality | Accepted |
 | [0013](adr/0013-local-terraform-state-encrypted-backup.md) | 2026-11-30 | Local Terraform state with an encrypted off-site backup | Zero additional AWS cost; single operator | Accepted |
 | [0014](adr/0014-image-supply-chain.md) | 2026-12-03 | CI pushes with a dedicated `ci-push` user from a protected environment; Trivy, SBOM, cosign keyless | Traceable, signed images at zero cost; revocable CI access | Accepted |
+| [0015](adr/0015-tutorial-site.md) | 2026-12-21 | Tutorial site: static Astro + Starlight with React Three Fiber, no backend, separate repository, served at `lab.nst.art.br` | Searchable static pages, 3D only where used, almost nothing to secure or run | Accepted |
 
 ---
 
