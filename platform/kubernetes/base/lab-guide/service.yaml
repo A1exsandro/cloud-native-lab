@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-guide
+  namespace: lab-guide
+  labels:
+    app.kubernetes.io/name: lab-guide
+    app.kubernetes.io/part-of: lab-guide
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app.kubernetes.io/name: lab-guide
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

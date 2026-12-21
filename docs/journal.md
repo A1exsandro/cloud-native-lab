@@ -2161,3 +2161,21 @@ A Vercel integration connected to the portfolio3d repository reports a failed de
 - Signature valid for the workflow identity (cosign v3). The running pod uses the signed digest, with no restarts, and the served bundle contains the own-AI requests and the production API and Keycloak URLs.
 - Tested on https://vocabulary.nst.art.br after the deploy.
 - Rollback: set the tag back to `0.0.7` and apply the Deployment.
+
+---
+
+## 2026-12-21 — Tutorial Site: lab-guide 0.1.0 at lab.nst.art.br
+
+### Changes
+
+- [ADR-0015](adr/0015-tutorial-site.md) (#78): a static tutorial site, Astro + Starlight, no backend, in the new repository `A1exsandro/cloud-native-lab-guide`.
+- The guide repository started with the same conventions as the other applications: rulesets on `main`, `develop` and release tags, required CI checks, a `release` environment with the `ci-push` secrets, and Project #6.
+- Release `v0.1.0` (commit `21bcac6`), approved by the owner, produced `lab-guide@sha256:12e9a2ed…`, scanned, signed with cosign keyless and carrying an SPDX SBOM attestation.
+- New namespace `lab-guide` (#79): Deployment, Service and Ingress for `lab.nst.art.br` with a `letsencrypt-prod` certificate. The pull secret `registry-pull-credentials` was copied from the `portfolio3d` namespace inside the cluster; it is not in Git.
+- The Deployment is **hardened from the start**, without kube-linter exceptions: read-only root filesystem with an in-memory `/tmp`, no service account token, `RuntimeDefault` seccomp, non-root user and group 101, all capabilities dropped. New workloads follow the v0.4 target instead of adding to #50.
+
+### Validation
+
+- Signature and SBOM attestation valid for the workflow identity; a different identity was rejected.
+- `kubectl-aws diff -k` showed only new objects, all in the `lab-guide` namespace. The pod runs the signed digest, ready, with no restarts.
+- https://lab.nst.art.br: pages 200, unknown path 404, HTTP redirected to HTTPS, Let's Encrypt certificate, security headers, diagram in the HTML. The pod uses about 2m CPU and 2Mi memory.
