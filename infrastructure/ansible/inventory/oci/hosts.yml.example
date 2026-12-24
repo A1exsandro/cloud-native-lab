@@ -22,3 +22,9 @@ all:
           ssh_password_authentication: "no"
 
           oci_host_firewall_enabled: true
+
+          # OCI NATs the public IP: the node uses its private IP, and the
+          # public IP is only an extra name (tls-san) on the API certificate.
+          k3s_node_ip: "{{ ansible_default_ipv4.address }}"
+          k3s_api_endpoint: "{{ ansible_host }}"
+          k3s_local_kubeconfig: "{{ lookup('env', 'HOME') }}/.kube/cloud-native-lab-oci.yaml"
