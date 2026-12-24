@@ -1,6 +1,6 @@
 # ADR-0012 — AWS Single-Node K3s as the Running Platform
 
-**Status:** Accepted
+**Status:** Accepted (amended by [ADR-0016](0016-oci-always-free-arm64-platform.md): the lab moved to OCI Always Free)
 
 **Date:** 2026-11-30
 
