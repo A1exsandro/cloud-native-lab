@@ -1,5 +1,9 @@
-# Build stage
-FROM golang:1.24.8-bookworm AS builder
+# Build stage: runs on the build machine and cross-compiles for the target
+# platform (MinIO builds with CGO disabled), so arm64 needs no emulation.
+FROM --platform=$BUILDPLATFORM golang:1.24.8-bookworm AS builder
+
+ARG TARGETOS
+ARG TARGETARCH
 
 ARG MINIO_COMMIT=7aac2a2c5b7c882e68c1ce017d8256be2feea27f
 
@@ -15,7 +19,7 @@ WORKDIR /src
 RUN git clone https://github.com/minio/minio.git . && \
     git checkout "${MINIO_COMMIT}"
 
-RUN make build
+RUN GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" make build
 
 # Runtime stage
 FROM debian:13-slim
