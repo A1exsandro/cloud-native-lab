@@ -101,12 +101,28 @@ resource "oci_core_network_security_group_security_rule" "public_ingress_ssh" {
   protocol                  = "6"
   source                    = var.admin_cidr
   source_type               = "CIDR_BLOCK"
-  description               = "Allow SSH from the internet."
+  description               = "Allow SSH from the administrator CIDR."
 
   tcp_options {
     destination_port_range {
       min = 22
       max = 22
+    }
+  }
+}
+
+resource "oci_core_network_security_group_security_rule" "public_ingress_kube_api" {
+  network_security_group_id = oci_core_network_security_group.public.id
+  direction                 = "INGRESS"
+  protocol                  = "6"
+  source                    = var.admin_cidr
+  source_type               = "CIDR_BLOCK"
+  description               = "Allow the Kubernetes API from the administrator CIDR."
+
+  tcp_options {
+    destination_port_range {
+      min = 6443
+      max = 6443
     }
   }
 }

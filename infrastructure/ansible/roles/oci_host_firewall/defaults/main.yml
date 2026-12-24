@@ -1,0 +1,22 @@
+---
+# Oracle-provided Ubuntu images ship iptables rules that reject every new
+# inbound connection except SSH, and reject all forwarded traffic.
+# The VCN Network Security Group is the real firewall (deny by default);
+# these host rules only open what the node needs. The InstanceServices
+# chain (instance metadata, DNS, NTP, iSCSI) is never touched.
+
+oci_host_firewall_rules_file: /etc/iptables/rules.v4
+
+# The VCN NSG limits 6443 to the administrator CIDR.
+oci_host_firewall_tcp_ports:
+  - 80
+  - 443
+  - 6443
+
+# K3s pod and service networks must reach the node (kubelet, API, DNS).
+oci_host_firewall_trusted_cidrs:
+  - 10.42.0.0/16
+  - 10.43.0.0/16
+
+# The FORWARD reject rule breaks pod traffic, so it is removed.
+oci_host_firewall_remove_forward_reject: true
