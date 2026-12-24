@@ -44,6 +44,20 @@ Check the result in Client scopes → Evaluate → Generated access token: `aud`
 | Post logout redirect URIs | `https://vocabulary.nst.art.br/*`, `http://localhost:8081/*` |
 | Mappers | `aud-vocabulary-api-admin` |
 
+## vocabulary-api-admin
+
+Recorded on 2026-12-23, when the realm was rebuilt on OCI (ADR-0016, cloud-native-lab#89).
+
+| Setting | Value |
+|---|---|
+| Name | Vocabulary API Admin |
+| Client authentication | ON (confidential, client secret) |
+| Standard flow, implicit flow, direct access grants | OFF |
+| Service accounts | ON |
+| Service account roles | `realm-management` → `view-users` only |
+
+The API uses this client for token introspection and to read users (`/admin/realms/Vocabulary/users`). `view-users` is enough: the service account can list and read users, but any other admin call (for example deleting the realm) returns 403. The secret is in the API Secret (`KEYCLOAK_ADMIN_CLIENT_SECRET`) and in the local credentials file, never in this repository.
+
 ## vocabulary-mobile
 
 Created on 2026-11-13 (cloud-native-lab#11). It is separate from `vocabulary-app` so that web and mobile redirect URIs are not mixed.
