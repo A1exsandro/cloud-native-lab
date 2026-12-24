@@ -28,7 +28,7 @@ spec:
 
       containers:
         - name: vocabulary-app
-          image: registry.nst.art.br/vocabulary-app:0.0.8
+          image: registry.nst.art.br/vocabulary-app:0.0.10
           imagePullPolicy: IfNotPresent
 
           ports:
