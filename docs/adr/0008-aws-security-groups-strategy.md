@@ -1,6 +1,6 @@
 # ADR-0008: AWS Security Groups Strategy
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0016](0016-oci-always-free-arm64-platform.md) (the AWS account was closed)
 - **Date:** 2026-11-03
 
 > **Note (2026-11-30):** the running Security Group allows 80/443 publicly and 22/6443 only from the administrator CIDR, in `us-east-2`. See [ADR-0012](0012-aws-single-node-k3s-platform.md).

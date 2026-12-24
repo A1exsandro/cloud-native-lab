@@ -1,6 +1,6 @@
 # ADR-0007: AWS Network Architecture
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0016](0016-oci-always-free-arm64-platform.md) (the AWS account was closed)
 - **Date:** 2026-11-03
 
 > **Note (2026-11-30):** this network design is still in use, but the environment runs in `us-east-2` (Ohio), not `sa-east-1`, where the required instance capacity was not available. See [ADR-0012](0012-aws-single-node-k3s-platform.md).

@@ -92,15 +92,16 @@ Every significant choice is an [Architecture Decision Record](docs/adr/). ADRs a
 |---|---|---|
 | [0001](docs/adr/0001-project-principles.md) | Project principles | Accepted |
 | [0002–0006](docs/decisions.md) | Oracle Cloud Always Free design | Superseded (capacity unavailable) |
-| [0007](docs/adr/0007-aws-network-architecture.md) | AWS VPC without NAT Gateway | Accepted |
-| [0008](docs/adr/0008-aws-security-groups-strategy.md) | Security Groups, deny by default | Accepted |
+| [0007](docs/adr/0007-aws-network-architecture.md) | AWS VPC without NAT Gateway | Superseded by 0016 |
+| [0008](docs/adr/0008-aws-security-groups-strategy.md) | Security Groups, deny by default | Superseded by 0016 |
 | [0009](docs/adr/0009-multi-cloud-strategy.md) | Progressive local → cloud evolution | Accepted (amended) |
 | [0010](docs/adr/0010-application-repository-strategy.md) | Separate application repositories | Accepted |
 | [0011](docs/adr/0011-kubernetes-distribution-strategy.md) | K3s single node | Accepted |
-| [0012](docs/adr/0012-aws-single-node-k3s-platform.md) | AWS single-node K3s as the running platform | Accepted |
+| [0012](docs/adr/0012-aws-single-node-k3s-platform.md) | AWS single-node K3s as the running platform | Accepted (amended by 0016) |
 | [0013](docs/adr/0013-local-terraform-state-encrypted-backup.md) | Local Terraform state with encrypted off-site backup (zero cost) | Accepted |
 | [0014](docs/adr/0014-image-supply-chain.md) | Image supply chain: `ci-push` user, Trivy, SBOM, cosign keyless | Accepted |
 | [0015](docs/adr/0015-tutorial-site.md) | Tutorial site: static Astro + Starlight at `lab.nst.art.br` | Accepted |
+| [0016](docs/adr/0016-oci-always-free-arm64-platform.md) | Move the lab from AWS to OCI Always Free (ARM64) | Accepted |
 
 Full log with dates and reasons: [docs/decisions.md](docs/decisions.md).
 
