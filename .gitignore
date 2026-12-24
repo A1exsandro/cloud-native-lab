@@ -103,3 +103,6 @@ platform/kubernetes/overlays/aws/registry/secrets/*
 !platform/kubernetes/overlays/aws/registry/secrets/.gitkeep
 
 platform/kubernetes/overlays/aws/vocabulary/secret.yaml
+
+# Ansible inventory with the OCI public IP (ADR-0016): only the .example is committed
+infrastructure/ansible/inventory/oci/hosts.yml

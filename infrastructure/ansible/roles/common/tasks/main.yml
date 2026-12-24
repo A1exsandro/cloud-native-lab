@@ -1,4 +1,14 @@
 ---
+- name: Keep the configured hostname across cloud-init runs
+  ansible.builtin.copy:
+    dest: /etc/cloud/cloud.cfg.d/99-cloud-native-lab-hostname.cfg
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      preserve_hostname: true
+  when: common_cloud_init_preserve_hostname | bool
+
 - name: Configure system hostname
   ansible.builtin.hostname:
     name: "{{ common_hostname }}"
@@ -33,4 +43,21 @@
     state: started
     enabled: true
   when: common_install_qemu_guest_agent | bool
-  
+
+
+- name: Install unattended-upgrades
+  ansible.builtin.apt:
+    name: unattended-upgrades
+    state: present
+  when: common_unattended_upgrades | bool
+
+- name: Enable daily package list updates and unattended upgrades
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+  when: common_unattended_upgrades | bool

@@ -1,0 +1,24 @@
+---
+# OCI Always Free A1 node (ADR-0016).
+# Copy to hosts.yml (git-ignored) and fill in the public IP locally.
+# Never commit the real hosts.yml: it holds the public IP.
+all:
+  children:
+    k3s_nodes:
+      hosts:
+        cnl-oci-saopaulo-node01:
+          ansible_host: "<PUBLIC_IP>"
+          ansible_user: ubuntu
+          ansible_port: 22
+          ansible_become: true
+          ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/id_rsa"
+
+          common_hostname: cnl-oci-saopaulo-node01
+          common_install_qemu_guest_agent: false
+          common_cloud_init_preserve_hostname: true
+          common_unattended_upgrades: true
+
+          ssh_authorized_key_path: "{{ lookup('env', 'HOME') }}/.ssh/id_rsa.pub"
+          ssh_password_authentication: "no"
+
+          oci_host_firewall_enabled: true

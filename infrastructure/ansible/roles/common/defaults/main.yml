@@ -5,6 +5,12 @@ common_timezone: America/Cuiaba
 
 common_install_qemu_guest_agent: true
 
+# Tell cloud-init to keep common_hostname after a reboot (cloud images).
+common_cloud_init_preserve_hostname: false
+
+# Daily automatic security updates (Debian and Ubuntu).
+common_unattended_upgrades: false
+
 common_packages:
   - curl
   - wget
@@ -16,4 +22,3 @@ common_packages:
   - gnupg
   - lsb-release
   - sudo
-  

@@ -41,7 +41,7 @@ variable "create_nat_gateway" {
 }
 
 variable "admin_cidr" {
-  description = "Administrative IPv4 CIDR allowed to access resources through SSH."
+  description = "Administrative IPv4 CIDR allowed to reach SSH and the Kubernetes API."
   type        = string
 }
 

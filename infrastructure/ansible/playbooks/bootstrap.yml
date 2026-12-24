@@ -8,4 +8,5 @@
     - users
     - ssh
     - packages
-    
+    - role: oci_host_firewall
+      when: oci_host_firewall_enabled | default(false) | bool
