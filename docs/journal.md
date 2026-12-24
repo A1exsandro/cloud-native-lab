@@ -2188,3 +2188,16 @@ A Vercel integration connected to the portfolio3d repository reports a failed de
 - lab-guide 0.1.1 (A1exsandro/cloud-native-lab-guide#17, commit `b5af0c5`), approved by the owner, produced `lab-guide@sha256:fb6fac72…`, signed and with an SBOM attestation; signature verified and a different identity rejected.
 - `kubectl-aws diff -k` showed only the image tag change. The pod runs the signed digest, ready, no restarts.
 - Verified on https://lab.nst.art.br in headless Chromium: at 1300px the diagram fits on both pages; at 390px it scrolls as intended. The guide's smoke test now also checks the architecture page.
+
+## 2026-12-23 — Move to OCI Always Free (ARM64)
+
+- The AWS Free Plan ended and AWS closed the account: every endpoint went down and the AWS credentials stopped working. The account is not upgraded; AWS deletes its resources after 2027-03-23. No data was restored: the users were test accounts ([ADR-0016](adr/0016-oci-always-free-arm64-platform.md)).
+- OCI A1 capacity was available on a retry: one `VM.Standard.A1.Flex` (2 OCPU, 12 GB, ARM64, Ubuntu 24.04) in São Paulo, on the existing VCN. The account was upgraded to Pay As You Go with a US$ 1 budget alert; only Always Free resources are used. The Cloudflare records point to the new server, "DNS only".
+- Server hardening (#86): public NSG attached (SSH and 6443 from the administrator CIDR, 80/443 public), SSH removed from the default security list, Ansible bootstrap with the new `oci_host_firewall` role (Oracle's REJECT rules kept, only the needed ports and the K3s networks allowed, FORWARD reject removed). Checked after a reboot.
+- K3s `v1.36.5+k3s1` on arm64 with Traefik, cert-manager and local-path (#87); an HTTP-01 test certificate came from the Let's Encrypt staging server.
+- `minio-community:7aac2a2` rebuilt as a multi-arch image from the same pinned commit (#88).
+- Platform services from a clean state (#89): every credential generated again into one local file outside the repository; registry, PostgreSQL, Keycloak (realm `Vocabulary`, three clients, one test user) and MinIO (two least-privilege users) deployed and tested. The `ci-push` password was updated in the four application repositories.
+- Multi-arch release pipelines (amd64 + arm64): A1exsandro/vocabulary-api#38, A1exsandro/my-vocabulary#16, A1exsandro/portfolio3d#16, A1exsandro/cloud-native-lab-guide#20. Each platform is smoke tested and scanned; the index and each platform image are signed, with one SBOM per platform.
+- Applications (#90): vocabulary-api 0.0.10, vocabulary-app 0.0.10 (it also carries the Android privacy page from 0.0.9, A1exsandro/my-vocabulary#12), portfolio3d 0.1.3 and lab-guide 0.1.2. Every running image matches its signed index digest; the API created its tables on startup and returns 401 without a valid token. The owner logged in with the test user and confirmed the app works.
+- Node after the move: 8% CPU, 2.3 GiB memory, 7.3 of 45 GB disk.
+- Still open: the OpenRouter key for the App AI, and the cleanup in #91 (rename the `aws` overlay and `kubectl-aws`, update CLAUDE.md and the guides, import the network and instance into Terraform).
